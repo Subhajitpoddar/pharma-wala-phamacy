@@ -716,6 +716,48 @@ function initEnquiryForm(formId, targetEmail, defaultSubject) {
   });
 }
 
+function initClinicSpecialities() {
+  const form = document.getElementById('clinic-appointment-form');
+  if (!form) return;
+
+  const msgEl = form.querySelector('[name="message"]');
+  const nameEl = form.querySelector('[name="name"]');
+
+  document.querySelectorAll('.speciality-find-btn[data-specialty]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const href = btn.getAttribute('href') || '';
+      if (!href.startsWith('#')) return;
+      const specialty = btn.getAttribute('data-specialty');
+      if (!specialty) return;
+      e.preventDefault();
+      if (msgEl) {
+        msgEl.value = `Doctor appointment request for ${specialty} specialist at Pharmawala Polyclinic. Preferred date/time: `;
+      }
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        if (nameEl) nameEl.focus();
+      }, 350);
+    });
+  });
+
+  document.querySelectorAll('.doctor-book-link[data-doctor]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const doctor = btn.getAttribute('data-doctor');
+      if (!doctor) return;
+      e.preventDefault();
+      const dept = btn.getAttribute('data-department') || 'Polyclinic';
+      const schedule = btn.getAttribute('data-schedule') || '';
+      if (msgEl) {
+        msgEl.value = `Appointment request with ${doctor} (${dept})${schedule ? ` — Available: ${schedule}` : ''}. Patient concern / preferred date: `;
+      }
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        if (nameEl) nameEl.focus();
+      }, 350);
+    });
+  });
+}
+
 /* ==========================================================================
    BOOTSTRAP
    ========================================================================== */
@@ -753,6 +795,7 @@ document.addEventListener('DOMContentLoaded', () => {
       initPrescriptionPage();
       break;
     case 'clinic':
+      initClinicSpecialities();
       initEnquiryForm('clinic-appointment-form', CONFIG.POLYCLINIC_EMAIL, 'Pharmawala Polyclinic Appointment Request');
       break;
     case 'contact':

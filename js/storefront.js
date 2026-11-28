@@ -736,9 +736,122 @@
     });
   }
 
+  function initClinicSpecialities() {
+    var form = document.getElementById('clinic-appointment-form');
+    if (!form) return;
+
+    var msgEl = form.querySelector('[name="message"]');
+    var nameEl = form.querySelector('[name="name"]');
+
+    document.querySelectorAll('.speciality-find-btn[data-specialty]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        var href = btn.getAttribute('href') || '';
+        if (href.indexOf('#') !== 0) return;
+        var specialty = btn.getAttribute('data-specialty');
+        if (!specialty) return;
+        e.preventDefault();
+        if (msgEl) {
+          msgEl.value = 'Doctor appointment request for ' + specialty + ' specialist at Pharmawala Polyclinic. Preferred date/time: ';
+        }
+        if (typeof form.scrollIntoView === 'function') {
+          form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        setTimeout(function () {
+          if (nameEl && typeof nameEl.focus === 'function') nameEl.focus();
+        }, 350);
+      });
+    });
+
+    document.querySelectorAll('.doctor-book-link[data-doctor]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        var doctor = btn.getAttribute('data-doctor');
+        if (!doctor) return;
+        e.preventDefault();
+        var dept = btn.getAttribute('data-department') || 'Polyclinic';
+        var schedule = btn.getAttribute('data-schedule') || '';
+        if (msgEl) {
+          msgEl.value =
+            'Appointment request with ' +
+            doctor +
+            ' (' +
+            dept +
+            ')' +
+            (schedule ? ' — Available: ' + schedule : '') +
+            '. Patient concern / preferred date: ';
+        }
+        if (typeof form.scrollIntoView === 'function') {
+          form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        setTimeout(function () {
+          if (nameEl && typeof nameEl.focus === 'function') nameEl.focus();
+        }, 350);
+      });
+    });
+  }
+
+  function initFooterAccordions() {
+    var footerGrid = document.querySelector('#site-footer-root .footer-grid');
+    if (!footerGrid || footerGrid.dataset.accordionReady === '1') return;
+    footerGrid.dataset.accordionReady = '1';
+
+    var plusSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path class="plus-v" d="M12 5v14"/></svg>';
+
+    Array.prototype.slice.call(footerGrid.children).forEach(function (col, idx) {
+      col.classList.add('footer-col');
+      var heading = col.querySelector('.footer-heading');
+      var panel = document.createElement('div');
+      panel.className = 'footer-accordion-panel';
+
+      if (heading && heading.parentNode === col) {
+        var titleText = heading.textContent.trim();
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'footer-accordion-trigger';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.innerHTML = '<span>' + escapeHtml(titleText) + '</span><span class="footer-accordion-plus" aria-hidden="true">' + plusSvg + '</span>';
+
+        heading.textContent = '';
+        heading.style.marginBottom = '0';
+        heading.appendChild(btn);
+
+        while (heading.nextSibling) {
+          panel.appendChild(heading.nextSibling);
+        }
+        col.appendChild(panel);
+
+        btn.addEventListener('click', function () {
+          var isOpen = col.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', String(isOpen));
+        });
+      } else if (idx === 0) {
+        var firstRow = col.firstElementChild;
+        if (firstRow) firstRow.classList.add('footer-brand-row--hide-mobile');
+        while (col.firstChild) {
+          panel.appendChild(col.firstChild);
+        }
+
+        var brandBtn = document.createElement('button');
+        brandBtn.type = 'button';
+        brandBtn.className = 'footer-accordion-trigger footer-accordion-trigger--mobile-only';
+        brandBtn.setAttribute('aria-expanded', 'false');
+        brandBtn.innerHTML = '<span>About ' + escapeHtml(CONFIG.BRAND_NAME) + '</span><span class="footer-accordion-plus" aria-hidden="true">' + plusSvg + '</span>';
+
+        col.appendChild(brandBtn);
+        col.appendChild(panel);
+
+        brandBtn.addEventListener('click', function () {
+          var isOpen = col.classList.toggle('is-open');
+          brandBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     if (window.__PHARMAWALA_APP_READY__ || window.__PHARMAWALA_STOREFRONT_READY__) return;
     window.__PHARMAWALA_STOREFRONT_READY__ = true;
+
+    initFooterAccordions();
 
     var openNow = isStoreOpenNow();
     document.querySelectorAll('[data-store-status-card]').forEach(function (el) {
@@ -789,7 +902,10 @@
     else if (page === 'shop') initShop(products);
     else if (page === 'product') initProduct(products);
     else if (page === 'prescription') initPrescription();
-    else if (page === 'clinic') initEnquiryForm('clinic-appointment-form', CONFIG.POLYCLINIC_EMAIL, 'Pharmawala Polyclinic Appointment Request');
+    else if (page === 'clinic') {
+      initClinicSpecialities();
+      initEnquiryForm('clinic-appointment-form', CONFIG.POLYCLINIC_EMAIL, 'Pharmawala Polyclinic Appointment Request');
+    }
     else if (page === 'contact') initEnquiryForm('contact-enquiry-form', CONFIG.PHARMACY_EMAIL, 'Pharmawala Pharmacy Website Enquiry');
   });
 })();
