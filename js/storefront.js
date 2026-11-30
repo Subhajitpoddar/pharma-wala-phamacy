@@ -18,7 +18,7 @@
   };
 
   var ICONS = {
-    whatsapp: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    whatsapp: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.203.109-1.938-.125-.453-.141-1.031-.328-1.766-.656-3.094-1.328-5.109-4.453-5.266-4.656-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.609-.391.813-.391h.578c.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.5-.156.172-.313.391-.453.516-.156.141-.313.297-.141.594.172.297.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.422 1.484.297.141.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.156.5.219.563.344.063.141.063.797-.188 1.5z"/></svg>',
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
     pill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>',
     droplet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7 6.3 9.4A7.5 7.5 0 1 0 17.7 9.4L12 2.7Z"/></svg>',
@@ -340,10 +340,9 @@
     }
 
     if (featuredTabs) {
-      var topCats = categories.slice(0, 5);
       featuredTabs.innerHTML =
         '<button type="button" class="category-pill is-active" data-home-cat="">Featured</button>' +
-        topCats
+        categories
           .map(function (cat) {
             return '<button type="button" class="category-pill" data-home-cat="' + escapeHtml(cat.name) + '">' + escapeHtml(cat.name) + '</button>';
           })
@@ -736,7 +735,124 @@
     });
   }
 
+  function initCarousel(carouselId, intervalMs) {
+    var root = document.getElementById(carouselId);
+    if (!root || root.dataset.carouselReady === '1') return;
+    var track = root.querySelector('[data-carousel-track]');
+    var slides = Array.prototype.slice.call(root.querySelectorAll('[data-carousel-slide]'));
+    var dots = Array.prototype.slice.call(root.querySelectorAll('.carousel-dot'));
+    var prevBtns = Array.prototype.slice.call(root.querySelectorAll('[data-carousel-prev]'));
+    var nextBtns = Array.prototype.slice.call(root.querySelectorAll('[data-carousel-next]'));
+    var progressEl = root.querySelector('[data-carousel-progress]');
+    if (!track || slides.length <= 1) return;
+
+    root.dataset.carouselReady = '1';
+    var duration = intervalMs || 4500;
+    root.style.setProperty('--carousel-interval', duration + 'ms');
+
+    var index = 0;
+    var timer = null;
+    var isPaused = false;
+    var touchStartX = 0;
+    var touchStartY = 0;
+
+    function restartProgress() {
+      var els = [progressEl].concat(dots.map(function (d) { return d.querySelector('.carousel-dot-fill'); }));
+      els.forEach(function (el) { if (el) el.classList.remove('is-running'); });
+      void root.offsetWidth;
+      if (!isPaused) {
+        els.forEach(function (el) { if (el) el.classList.add('is-running'); });
+      }
+    }
+
+    function scheduleNext() {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      if (isPaused || document.hidden) return;
+      timer = setTimeout(function () {
+        timer = null;
+        goTo(index + 1);
+      }, duration);
+    }
+
+    function goTo(nextIdx) {
+      index = (nextIdx + slides.length) % slides.length;
+      track.style.transform = 'translate3d(-' + index * 100 + '%, 0, 0)';
+      slides.forEach(function (slide, i) {
+        var active = i === index;
+        slide.classList.toggle('is-active', active);
+        slide.setAttribute('aria-hidden', String(!active));
+        slide.inert = !active;
+      });
+      dots.forEach(function (dot, i) {
+        dot.setAttribute('aria-selected', String(i === index));
+      });
+      restartProgress();
+      scheduleNext();
+    }
+
+    prevBtns.forEach(function (btn) { btn.addEventListener('click', function () { goTo(index - 1); }); });
+    nextBtns.forEach(function (btn) { btn.addEventListener('click', function () { goTo(index + 1); }); });
+    dots.forEach(function (dot, i) { dot.addEventListener('click', function () { goTo(i); }); });
+    root.addEventListener('touchstart', function (e) {
+      touchStartX = (e.changedTouches[0] && e.changedTouches[0].clientX) || 0;
+      touchStartY = (e.changedTouches[0] && e.changedTouches[0].clientY) || 0;
+      isPaused = true;
+      scheduleNext();
+    }, { passive: true });
+    root.addEventListener('touchend', function (e) {
+      var diffX = touchStartX - ((e.changedTouches[0] && e.changedTouches[0].clientX) || 0);
+      var diffY = touchStartY - ((e.changedTouches[0] && e.changedTouches[0].clientY) || 0);
+      isPaused = false;
+      if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) goTo(diffX > 0 ? index + 1 : index - 1);
+      else scheduleNext();
+    }, { passive: true });
+    root.addEventListener('mouseenter', function () { isPaused = true; scheduleNext(); });
+    root.addEventListener('mouseleave', function () { isPaused = false; scheduleNext(); });
+    document.addEventListener('visibilitychange', scheduleNext);
+    goTo(0);
+  }
+
   function initClinicSpecialities() {
+    var deptTabs = document.getElementById('all-doctors-tabs');
+    var deptGrid = document.getElementById('all-doctors-grid');
+    if (deptTabs && deptGrid) {
+      deptTabs.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-dept-filter]');
+        if (!btn) return;
+        var selected = btn.getAttribute('data-dept-filter') || '';
+        deptTabs.querySelectorAll('.category-pill').forEach(function (pill) {
+          pill.classList.toggle('is-active', pill === btn);
+        });
+        deptGrid.querySelectorAll('.doctor-card[data-department]').forEach(function (card) {
+          var match = !selected || card.getAttribute('data-department') === selected;
+          card.hidden = !match;
+        });
+      });
+    }
+
+    document.querySelectorAll('.doctor-book-link[data-doctor]').forEach(function (btn) {
+      var doctor = btn.getAttribute('data-doctor');
+      if (!doctor) return;
+      var dept = btn.getAttribute('data-department') || 'Polyclinic';
+      var schedule = btn.getAttribute('data-schedule') || '';
+      var waText =
+        'Hello ' +
+        CONFIG.CLINIC_NAME +
+        ', I would like to book an appointment with ' +
+        doctor +
+        ' (' +
+        dept +
+        ')' +
+        (schedule ? ' — Available: ' + schedule : '') +
+        '.';
+      btn.setAttribute('href', buildWhatsAppUrl(waText));
+      btn.setAttribute('target', '_blank');
+      btn.setAttribute('rel', 'noopener noreferrer');
+    });
+
     var form = document.getElementById('clinic-appointment-form');
     if (!form) return;
 
@@ -752,32 +868,6 @@
         e.preventDefault();
         if (msgEl) {
           msgEl.value = 'Doctor appointment request for ' + specialty + ' specialist at Pharmawala Polyclinic. Preferred date/time: ';
-        }
-        if (typeof form.scrollIntoView === 'function') {
-          form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-        setTimeout(function () {
-          if (nameEl && typeof nameEl.focus === 'function') nameEl.focus();
-        }, 350);
-      });
-    });
-
-    document.querySelectorAll('.doctor-book-link[data-doctor]').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        var doctor = btn.getAttribute('data-doctor');
-        if (!doctor) return;
-        e.preventDefault();
-        var dept = btn.getAttribute('data-department') || 'Polyclinic';
-        var schedule = btn.getAttribute('data-schedule') || '';
-        if (msgEl) {
-          msgEl.value =
-            'Appointment request with ' +
-            doctor +
-            ' (' +
-            dept +
-            ')' +
-            (schedule ? ' — Available: ' + schedule : '') +
-            '. Patient concern / preferred date: ';
         }
         if (typeof form.scrollIntoView === 'function') {
           form.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -903,6 +993,7 @@
     else if (page === 'product') initProduct(products);
     else if (page === 'prescription') initPrescription();
     else if (page === 'clinic') {
+      initCarousel('clinic-banner-carousel', 4500);
       initClinicSpecialities();
       initEnquiryForm('clinic-appointment-form', CONFIG.POLYCLINIC_EMAIL, 'Pharmawala Polyclinic Appointment Request');
     }

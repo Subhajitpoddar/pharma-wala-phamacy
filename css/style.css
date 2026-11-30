@@ -894,6 +894,102 @@ body.is-drawer-open {
   border-bottom: 1px solid var(--border-hairline);
 }
 
+.promo-banner-section {
+  background: #FFFFFF;
+  padding-block: 0 56px;
+}
+
+/* WhatsApp Health Essentials Promo Strip (index.html) */
+.wa-order-banner-section {
+  background: #FFFFFF;
+  padding-block: 24px 36px;
+}
+
+.wa-essentials-banner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 28px;
+  border-radius: 16px;
+  background: linear-gradient(100deg, #007A6E 0%, #005B53 60%, #00463F 100%);
+  color: #FFFFFF;
+  box-shadow: 0 12px 26px -12px rgba(0, 75, 68, 0.52);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+}
+
+.wa-essentials-banner:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow: 0 16px 30px -12px rgba(0, 75, 68, 0.62);
+}
+
+.wa-essentials-icon {
+  position: relative;
+  z-index: 1;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #FFFFFF;
+}
+
+.wa-essentials-icon svg {
+  width: 42px;
+  height: 42px;
+  display: block;
+}
+
+.wa-essentials-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+}
+
+.wa-essentials-arrow {
+  position: relative;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #FFFFFF;
+  transition: transform var(--transition-fast);
+}
+
+.wa-essentials-banner:hover .wa-essentials-arrow {
+  transform: translateX(3px);
+}
+
+.wa-essentials-arrow svg {
+  width: 22px;
+  height: 22px;
+}
+
+.wa-essentials-watermark {
+  position: absolute;
+  right: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 150px;
+  height: 84px;
+  color: #FFFFFF;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
 .hero-slider {
   position: relative;
   outline: none;
@@ -1487,11 +1583,24 @@ body.is-drawer-open {
 }
 
 .product-card-media {
+  display: block;
+  width: 100%;
+  flex-shrink: 0;
   position: relative;
   aspect-ratio: 4 / 3;
   background-color: var(--bg-subtle);
   overflow: hidden;
   border-bottom: 1px solid var(--border-hairline);
+}
+
+#home-featured-grid .product-card-body,
+#home-featured-grid .product-badge-row,
+#home-featured-grid .product-cat-pill {
+  display: none;
+}
+
+#home-featured-grid .product-card-media {
+  border-bottom: 0;
 }
 
 .product-card-media img {
@@ -2563,6 +2672,225 @@ body.is-drawer-open {
 /* ==========================================================================
    Clinic, About, Contact & Policy Pages
    ========================================================================== */
+.clinic-quick-bar {
+  background: #FFFFFF;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.clinic-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.clinic-action-btn {
+  min-width: 210px;
+  min-height: 46px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.clinic-call-btn {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+  border-color: var(--color-primary);
+}
+
+.clinic-call-btn:hover {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #FFFFFF;
+}
+
+.clinic-slider-section {
+  background: #FFFFFF;
+  padding: 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.clinic-slider-section .container {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: 0;
+}
+
+#clinic-banner-carousel .hero-slider-viewport {
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+}
+
+#clinic-banner-carousel .hero-slide--image-only {
+  width: 100%;
+  height: 320px;
+  min-height: 320px;
+  max-height: 320px;
+  aspect-ratio: auto;
+}
+
+.clinic-pro-slide {
+  position: relative;
+  display: block;
+  min-width: 100%;
+  width: 100%;
+  height: 320px;
+  overflow: hidden;
+  background: #0A2E63;
+  color: #FFFFFF;
+}
+
+.clinic-pro-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  transform: scale(1.04);
+  transition: transform 4800ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.clinic-pro-slide.is-active .clinic-pro-bg {
+  transform: scale(1);
+}
+
+.clinic-pro-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(95deg, rgba(10, 42, 92, 0.94) 0%, rgba(16, 78, 155, 0.80) 48%, rgba(16, 78, 155, 0.16) 100%);
+  pointer-events: none;
+}
+
+.clinic-pro-slide--teal {
+  background: #0B4F3A;
+}
+
+.clinic-pro-slide--teal .clinic-pro-scrim {
+  background: linear-gradient(95deg, rgba(9, 68, 52, 0.94) 0%, rgba(14, 109, 78, 0.80) 48%, rgba(14, 109, 78, 0.16) 100%);
+}
+
+.clinic-pro-slide--slate {
+  background: #0F2740;
+}
+
+.clinic-pro-slide--slate .clinic-pro-scrim {
+  background: linear-gradient(95deg, rgba(13, 35, 58, 0.94) 0%, rgba(22, 82, 148, 0.78) 48%, rgba(22, 82, 148, 0.18) 100%);
+}
+
+.clinic-pro-inner {
+  position: relative;
+  z-index: 2;
+  max-width: var(--container-max);
+  height: 100%;
+  margin-inline: auto;
+  padding: 24px 68px 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.clinic-pro-inner > * {
+  opacity: 0.25;
+  transform: translateY(10px);
+  transition: opacity 420ms var(--ease-out), transform 460ms var(--ease-out);
+}
+
+.clinic-pro-slide.is-active .clinic-pro-inner > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.clinic-pro-slide.is-active .clinic-pro-title {
+  transition-delay: 70ms;
+}
+
+.clinic-pro-slide.is-active .clinic-pro-subtitle {
+  transition-delay: 130ms;
+}
+
+.clinic-pro-slide.is-active .clinic-pro-meta {
+  transition-delay: 180ms;
+}
+
+.clinic-pro-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(6px);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  margin-bottom: 10px;
+}
+
+.clinic-pro-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ADE80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
+}
+
+.clinic-pro-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  max-width: 24ch;
+  margin-bottom: 8px;
+}
+
+.clinic-pro-subtitle {
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.90);
+  max-width: 56ch;
+  margin-bottom: 16px;
+}
+
+.clinic-pro-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.clinic-pro-cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0F2E5C;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35);
+  transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.clinic-pro-slide:hover .clinic-pro-cta {
+  transform: translateY(-1px);
+  background: #F0F9FF;
+}
+
+.clinic-pro-hours {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+}
+
 .specialities-section {
   background: #FFFFFF;
   border-bottom: 1px solid var(--border-hairline);
@@ -2659,6 +2987,44 @@ body.is-drawer-open {
   background: #F28B30;
   border-color: #E67E22;
   color: #FFFFFF;
+}
+
+.specialities-footer-cta {
+  margin-top: 34px;
+  display: flex;
+  justify-content: center;
+}
+
+.specialities-all-btn {
+  min-width: 240px;
+  border-radius: 10px;
+  box-shadow: 0 10px 22px -10px rgba(22, 82, 163, 0.55);
+}
+
+.dept-filter-bar {
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.doctor-dept-badge {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-clinic-soft);
+  border: 1px solid var(--color-clinic-border);
+  color: var(--color-clinic);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.doctor-dept-badge + .doctor-name {
+  margin-top: 8px;
+}
+
+.doctor-card[hidden] {
+  display: none;
 }
 
 /* Department Doctors Directory (cardiology.html) */

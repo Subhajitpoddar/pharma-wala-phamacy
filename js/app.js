@@ -89,6 +89,7 @@ function interleaveByImage(pool, limit = 8) {
    ========================================================================== */
 async function initHomePage() {
   initCarousel('hero-banner-carousel', { intervalMs: 4500 });
+  initCarousel('promo-banner-carousel', { intervalMs: 5000 });
   initAccordions();
 
   const catGrid = document.getElementById('home-categories-grid');
@@ -134,10 +135,9 @@ async function initHomePage() {
       };
 
       if (featuredTabs) {
-        const topCats = categories.slice(0, 5);
         featuredTabs.innerHTML = [
           `<button type="button" class="category-pill is-active" data-home-cat="">Featured</button>`,
-          ...topCats.map(
+          ...categories.map(
             (cat) =>
               `<button type="button" class="category-pill" data-home-cat="${escapeHtml(cat.name)}">${escapeHtml(cat.name)}</button>`
           ),
@@ -717,6 +717,34 @@ function initEnquiryForm(formId, targetEmail, defaultSubject) {
 }
 
 function initClinicSpecialities() {
+  const deptTabs = document.getElementById('all-doctors-tabs');
+  const deptGrid = document.getElementById('all-doctors-grid');
+  if (deptTabs && deptGrid) {
+    deptTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-dept-filter]');
+      if (!btn) return;
+      const selected = btn.getAttribute('data-dept-filter') || '';
+      deptTabs.querySelectorAll('.category-pill').forEach((pill) => {
+        pill.classList.toggle('is-active', pill === btn);
+      });
+      deptGrid.querySelectorAll('.doctor-card[data-department]').forEach((card) => {
+        const match = !selected || card.getAttribute('data-department') === selected;
+        card.hidden = !match;
+      });
+    });
+  }
+
+  document.querySelectorAll('.doctor-book-link[data-doctor]').forEach((btn) => {
+    const doctor = btn.getAttribute('data-doctor');
+    if (!doctor) return;
+    const dept = btn.getAttribute('data-department') || 'Polyclinic';
+    const schedule = btn.getAttribute('data-schedule') || '';
+    const waText = `Hello ${CONFIG.CLINIC_NAME}, I would like to book an appointment with ${doctor} (${dept})${schedule ? ` — Available: ${schedule}` : ''}.`;
+    btn.setAttribute('href', buildWhatsAppUrl(waText));
+    btn.setAttribute('target', '_blank');
+    btn.setAttribute('rel', 'noopener noreferrer');
+  });
+
   const form = document.getElementById('clinic-appointment-form');
   if (!form) return;
 
@@ -732,23 +760,6 @@ function initClinicSpecialities() {
       e.preventDefault();
       if (msgEl) {
         msgEl.value = `Doctor appointment request for ${specialty} specialist at Pharmawala Polyclinic. Preferred date/time: `;
-      }
-      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setTimeout(() => {
-        if (nameEl) nameEl.focus();
-      }, 350);
-    });
-  });
-
-  document.querySelectorAll('.doctor-book-link[data-doctor]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      const doctor = btn.getAttribute('data-doctor');
-      if (!doctor) return;
-      e.preventDefault();
-      const dept = btn.getAttribute('data-department') || 'Polyclinic';
-      const schedule = btn.getAttribute('data-schedule') || '';
-      if (msgEl) {
-        msgEl.value = `Appointment request with ${doctor} (${dept})${schedule ? ` — Available: ${schedule}` : ''}. Patient concern / preferred date: `;
       }
       form.scrollIntoView({ behavior: 'smooth', block: 'start' });
       setTimeout(() => {
@@ -795,6 +806,7 @@ document.addEventListener('DOMContentLoaded', () => {
       initPrescriptionPage();
       break;
     case 'clinic':
+      initCarousel('clinic-banner-carousel', { intervalMs: 4500 });
       initClinicSpecialities();
       initEnquiryForm('clinic-appointment-form', CONFIG.POLYCLINIC_EMAIL, 'Pharmawala Polyclinic Appointment Request');
       break;
