@@ -567,7 +567,6 @@ export function renderSkeletonGrid(count = 8) {
 }
 
 export function renderProductCard(product) {
-  const detailUrl = resolveHref(`product.html?id=${encodeURIComponent(product.id)}`);
   const imgUrl = resolveHref(product.image);
   const placeholderUrl = resolveHref('images/placeholder.svg');
   const metaText = [product.brand, product.pack_size].filter(Boolean).join(' · ');
@@ -575,7 +574,13 @@ export function renderProductCard(product) {
 
   return `
     <article class="product-card" data-product-id="${escapeHtml(product.id)}">
-      <a class="product-card-media" href="${detailUrl}">
+      <a
+        class="product-card-media"
+        href="${waUrl}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="${product.in_stock ? 'Order' : 'Enquire about'} ${escapeHtml(product.name)} on WhatsApp"
+      >
         <img
           src="${imgUrl}"
           alt="${escapeHtml(product.name)}"
@@ -596,7 +601,7 @@ export function renderProductCard(product) {
       <div class="product-card-body">
         ${metaText ? `<div class="product-card-meta">${escapeHtml(metaText)}</div>` : ''}
         <h3 class="product-card-title">
-          <a href="${detailUrl}">${escapeHtml(product.name)}</a>
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(product.name)}</a>
         </h3>
         ${product.composition ? `<p class="product-card-salt">${escapeHtml(product.composition)}</p>` : ''}
         <div class="product-card-footer">

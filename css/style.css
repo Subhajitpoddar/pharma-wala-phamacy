@@ -1595,11 +1595,15 @@ body.is-drawer-open {
 
 #home-featured-grid .product-card-body,
 #home-featured-grid .product-badge-row,
-#home-featured-grid .product-cat-pill {
+#home-featured-grid .product-cat-pill,
+#shop-products-grid .product-card-body,
+#shop-products-grid .product-badge-row,
+#shop-products-grid .product-cat-pill {
   display: none;
 }
 
-#home-featured-grid .product-card-media {
+#home-featured-grid .product-card-media,
+#shop-products-grid .product-card-media {
   border-bottom: 0;
 }
 

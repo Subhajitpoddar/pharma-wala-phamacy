@@ -228,13 +228,12 @@
   }
 
   function renderProductCard(product) {
-    var detailUrl = 'product.html?id=' + encodeURIComponent(product.id);
     var metaText = [product.brand, product.pack_size].filter(Boolean).join(' · ');
     var waUrl = buildProductWhatsAppUrl(product);
 
     return (
       '<article class="product-card" data-product-id="' + escapeHtml(product.id) + '">' +
-        '<a class="product-card-media" href="' + detailUrl + '">' +
+        '<a class="product-card-media" href="' + waUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + (product.in_stock ? 'Order ' : 'Enquire about ') + escapeHtml(product.name) + ' on WhatsApp">' +
           '<img src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(product.name) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'images/placeholder.svg\';" />' +
           '<span class="product-badge-row">' +
             (product.prescription_required
@@ -246,7 +245,7 @@
         '</a>' +
         '<div class="product-card-body">' +
           (metaText ? '<div class="product-card-meta">' + escapeHtml(metaText) + '</div>' : '') +
-          '<h3 class="product-card-title"><a href="' + detailUrl + '">' + escapeHtml(product.name) + '</a></h3>' +
+          '<h3 class="product-card-title"><a href="' + waUrl + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(product.name) + '</a></h3>' +
           (product.composition ? '<p class="product-card-salt">' + escapeHtml(product.composition) + '</p>' : '') +
           '<div class="product-card-footer">' +
             '<div class="price-block">' +
@@ -536,87 +535,6 @@
     if (resetBtn) resetBtn.addEventListener('click', resetAll);
 
     renderShop();
-  }
-
-  function initProduct(products) {
-    var root = document.getElementById('pdp-root');
-    var relatedRoot = document.getElementById('pdp-related-grid');
-    if (!root) return;
-
-    var id = new URLSearchParams(window.location.search).get('id');
-    var product = products.find(function (p) { return p.id === id; }) || (!id ? products[0] : null);
-    if (!product) {
-      root.innerHTML =
-        '<div class="state-card">' +
-          '<h1>Product not found</h1>' +
-          '<p>This medicine may have moved or been updated in our Baruipur catalogue.</p>' +
-          '<a class="btn btn-primary" href="shop.html">Browse All Medicines</a>' +
-        '</div>';
-      return;
-    }
-
-    document.title = product.name + ' | ' + CONFIG.BRAND_NAME;
-    var waBuyUrl = buildProductWhatsAppUrl(product);
-    var detailBlocks = [
-      { title: 'Overview & Description', body: product.description },
-      { title: 'Key Uses', body: product.uses },
-      { title: 'Dosage Guidance', body: product.dosage },
-      { title: 'Safety & Side Effects Note', body: product.side_effects },
-      { title: 'Storage Instructions', body: product.storage },
-    ].filter(function (b) { return b.body; });
-
-    root.innerHTML =
-      '<nav class="breadcrumb" aria-label="Breadcrumb">' +
-        '<a href="index.html">Home</a>' +
-        '<span aria-hidden="true">/</span>' +
-        '<a href="shop.html?category=' + encodeURIComponent(product.category) + '">' + escapeHtml(product.category) + '</a>' +
-        '<span aria-hidden="true">/</span>' +
-        '<span aria-current="page">' + escapeHtml(product.name) + '</span>' +
-      '</nav>' +
-      '<div class="pdp-grid">' +
-        '<div class="pdp-gallery">' +
-          '<img src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(product.name) + '" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'images/placeholder.svg\';" />' +
-          '<span class="product-badge-row">' +
-            (product.prescription_required ? '<span class="product-rx-flag">Rx Required</span>' : '<span class="product-otc-flag">OTC</span>') +
-          '</span>' +
-        '</div>' +
-        '<div class="pdp-module">' +
-          '<div class="pdp-meta-line">' + escapeHtml([product.brand, product.category, product.pack_size].filter(Boolean).join(' · ')) + '</div>' +
-          '<h1 class="pdp-title">' + escapeHtml(product.name) + '</h1>' +
-          (product.composition ? '<p class="pdp-composition"><strong>Composition:</strong> ' + escapeHtml(product.composition) + '</p>' : '') +
-          '<div class="pdp-price-box">' +
-            '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;" class="tabular-nums">' +
-              '<span class="pdp-price-main">' + formatINR(product.price) + '</span>' +
-              (product.mrp > product.price ? '<span class="price-mrp" style="font-size:16px;">MRP ' + formatINR(product.mrp) + '</span>' : '') +
-              (product.discount > 0 ? '<span class="price-discount" style="font-size:15px;">Save ' + product.discount + '% (' + formatINR(product.mrp - product.price) + ')</span>' : '') +
-            '</div>' +
-            '<div style="font-size:13px;color:var(--ink-muted);margin-top:6px;">Inclusive of all taxes · ' + (product.in_stock ? 'In stock at our Baruipur store' : 'Currently out of stock') + '</div>' +
-          '</div>' +
-          (product.prescription_required
-            ? '<div class="rx-notice-box" role="note"><strong>Prescription Required (Schedule H / H1):</strong> A valid doctor\'s prescription is required before dispatch. You can share it on WhatsApp or via our <a href="prescription.html" style="text-decoration:underline;font-weight:600;">Upload Prescription</a> page.</div>'
-            : '') +
-          '<div class="pdp-actions">' +
-            '<a class="btn btn-whatsapp btn-lg" href="' + waBuyUrl + '" target="_blank" rel="noopener noreferrer">' + ICONS.whatsapp + '<span>' + (product.in_stock ? 'Order on WhatsApp' : 'Enquire Restock on WhatsApp') + '</span></a>' +
-            '<a class="btn btn-secondary btn-lg" href="' + buildTelUrl() + '">' + ICONS.phone + '<span>Call ' + CONFIG.PHONE_RAW + '</span></a>' +
-            (product.prescription_required ? '<a class="btn btn-soft btn-lg" href="prescription.html">Upload Prescription</a>' : '') +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-      (detailBlocks.length
-        ? '<div class="pdp-details-grid">' +
-            detailBlocks.map(function (block) {
-              return '<section class="info-panel"><h3>' + escapeHtml(block.title) + '</h3><p>' + escapeHtml(block.body) + '</p></section>';
-            }).join('') +
-          '</div>'
-        : '') +
-      '<div class="disclaimer-box" role="note"><strong>Medical Disclaimer:</strong> Product information on ' + escapeHtml(CONFIG.BRAND_NAME) + ' is provided for general reference only and is not a substitute for qualified medical advice, diagnosis, or treatment. Always consult a registered medical practitioner before starting, stopping, or changing any medication.</div>';
-
-    if (relatedRoot) {
-      var sameCat = products.filter(function (p) { return p.id !== product.id && p.category === product.category && p.in_stock; });
-      var rest = products.filter(function (p) { return p.id !== product.id && p.category !== product.category && p.in_stock; });
-      var related = sameCat.concat(rest).slice(0, 4);
-      relatedRoot.innerHTML = related.map(renderProductCard).join('');
-    }
   }
 
   function initPrescription() {
@@ -990,7 +908,6 @@
     var products = getCatalog();
     if (page === 'home') initHome(products);
     else if (page === 'shop') initShop(products);
-    else if (page === 'product') initProduct(products);
     else if (page === 'prescription') initPrescription();
     else if (page === 'clinic') {
       initCarousel('clinic-banner-carousel', 4500);

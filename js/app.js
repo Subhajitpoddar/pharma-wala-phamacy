@@ -18,7 +18,6 @@ import {
   extractCategories,
   filterProducts,
   formatINR,
-  getRelatedProducts,
   loadProducts,
   paginateProducts,
   sortProducts,
@@ -393,144 +392,6 @@ async function initShopPage() {
 }
 
 /* ==========================================================================
-   PRODUCT DETAIL PAGE CONTROLLER
-   ========================================================================== */
-async function initProductPage() {
-  const root = document.getElementById('pdp-root');
-  const relatedRoot = document.getElementById('pdp-related-grid');
-  if (!root) return;
-
-  const params = new URLSearchParams(window.location.search);
-  const id = params.get('id');
-
-  try {
-    const products = await loadProducts();
-    populateMegaMenuCategories(products);
-
-    const product = products.find((p) => p.id === id) || (!id ? products[0] : null);
-    if (!product) {
-      root.innerHTML = `
-        <div class="state-card">
-          <h1>Product not found</h1>
-          <p>This medicine may have moved or been updated in our Baruipur catalogue.</p>
-          <a class="btn btn-primary" href="${resolveHref('shop.html')}">Browse All Medicines</a>
-        </div>`;
-      return;
-    }
-
-    document.title = `${product.name} | ${CONFIG.BRAND_NAME}`;
-    const placeholderUrl = resolveHref('images/placeholder.svg');
-    const waBuyUrl = buildProductWhatsAppUrl(product);
-
-    const detailBlocks = [
-      { title: 'Overview & Description', body: product.description },
-      { title: 'Key Uses', body: product.uses },
-      { title: 'Dosage Guidance', body: product.dosage },
-      { title: 'Safety & Side Effects Note', body: product.side_effects },
-      { title: 'Storage Instructions', body: product.storage },
-    ].filter((b) => b.body);
-
-    root.innerHTML = `
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="${resolveHref('index.html')}">Home</a>
-        <span aria-hidden="true">/</span>
-        <a href="${resolveHref(`shop.html?category=${encodeURIComponent(product.category)}`)}">${escapeHtml(product.category)}</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">${escapeHtml(product.name)}</span>
-      </nav>
-
-      <div class="pdp-grid">
-        <div class="pdp-gallery">
-          <img
-            src="${resolveHref(product.image)}"
-            alt="${escapeHtml(product.name)}"
-            referrerpolicy="no-referrer"
-            onerror="this.onerror=null;this.src='${placeholderUrl}';"
-          />
-          <span class="product-badge-row">
-            ${
-              product.prescription_required
-                ? '<span class="product-rx-flag">Rx Required</span>'
-                : '<span class="product-otc-flag">OTC</span>'
-            }
-          </span>
-        </div>
-
-        <div class="pdp-module">
-          <div class="pdp-meta-line">
-            ${escapeHtml([product.brand, product.category, product.pack_size].filter(Boolean).join(' · '))}
-          </div>
-          <h1 class="pdp-title">${escapeHtml(product.name)}</h1>
-          ${product.composition ? `<p class="pdp-composition"><strong>Composition:</strong> ${escapeHtml(product.composition)}</p>` : ''}
-
-          <div class="pdp-price-box">
-            <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;" class="tabular-nums">
-              <span class="pdp-price-main">${formatINR(product.price)}</span>
-              ${product.mrp > product.price ? `<span class="price-mrp" style="font-size:16px;">MRP ${formatINR(product.mrp)}</span>` : ''}
-              ${product.discount > 0 ? `<span class="price-discount" style="font-size:15px;">Save ${product.discount}% (${formatINR(product.mrp - product.price)})</span>` : ''}
-            </div>
-            <div style="font-size:13px;color:var(--ink-muted);margin-top:6px;">
-              Inclusive of all taxes · ${product.in_stock ? 'In stock at our Baruipur store' : 'Currently out of stock'}
-            </div>
-          </div>
-
-          ${
-            product.prescription_required
-              ? `<div class="rx-notice-box" role="note">
-                  <strong>Prescription Required (Schedule H / H1):</strong> A valid doctor's prescription is required before dispatch. You can share it on WhatsApp or via our <a href="${resolveHref('prescription.html')}" style="text-decoration:underline;font-weight:600;">Upload Prescription</a> page.
-                </div>`
-              : ''
-          }
-
-          <div class="pdp-actions">
-            <a class="btn btn-whatsapp btn-lg" href="${waBuyUrl}" target="_blank" rel="noopener noreferrer">
-              ${ICONS.whatsapp}
-              <span>${product.in_stock ? 'Order on WhatsApp' : 'Enquire Restock on WhatsApp'}</span>
-            </a>
-            <a class="btn btn-secondary btn-lg" href="${buildTelUrl()}">
-              ${ICONS.phone}
-              <span>Call ${CONFIG.PHONE_RAW}</span>
-            </a>
-            ${
-              product.prescription_required
-                ? `<a class="btn btn-soft btn-lg" href="${resolveHref('prescription.html')}">Upload Prescription</a>`
-                : ''
-            }
-          </div>
-        </div>
-      </div>
-
-      ${
-        detailBlocks.length
-          ? `<div class="pdp-details-grid">
-              ${detailBlocks
-                .map(
-                  (block) => `
-                <section class="info-panel">
-                  <h3>${escapeHtml(block.title)}</h3>
-                  <p>${escapeHtml(block.body)}</p>
-                </section>`
-                )
-                .join('')}
-            </div>`
-          : ''
-      }
-
-      <div class="disclaimer-box" role="note">
-        <strong>Medical Disclaimer:</strong> Product information on ${escapeHtml(CONFIG.BRAND_NAME)} is provided for general reference only and is not a substitute for qualified medical advice, diagnosis, or treatment. Always consult a registered medical practitioner before starting, stopping, or changing any medication.
-      </div>
-    `;
-
-    if (relatedRoot) {
-      const related = getRelatedProducts(products, product, 4);
-      relatedRoot.innerHTML = related.map(renderProductCard).join('');
-    }
-  } catch (err) {
-    root.innerHTML = `<div class="state-card"><h1>Unable to load product</h1><p>${escapeHtml(err.message)}</p></div>`;
-  }
-}
-
-/* ==========================================================================
    PRESCRIPTION UPLOAD PAGE CONTROLLER
    ========================================================================== */
 function renderFilePreview(file, container, onRemove) {
@@ -786,7 +647,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollReveal();
 
   // Populate mega menu categories asynchronously on non-catalog pages too
-  if (page !== 'home' && page !== 'shop' && page !== 'product') {
+  if (page !== 'home' && page !== 'shop') {
     loadProducts()
       .then((products) => populateMegaMenuCategories(products))
       .catch(() => {});
@@ -798,9 +659,6 @@ document.addEventListener('DOMContentLoaded', () => {
       break;
     case 'shop':
       initShopPage();
-      break;
-    case 'product':
-      initProductPage();
       break;
     case 'prescription':
       initPrescriptionPage();

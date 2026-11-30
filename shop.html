@@ -161,10 +161,10 @@
 
       <section class="section" style="padding-top: 32px;">
         <div class="container shop-layout">
-          <aside class="filter-panel" aria-label="Filter medicines">
+          <aside class="filter-panel" aria-label="Filter medicines by category">
             <div class="filter-header">
-              <h2 style="font-size: 17px;">Filters</h2>
-              <button type="button" id="shop-reset-filters" class="text-link" style="background:none;border:0;font-size:13px;">Reset all</button>
+              <h2 style="font-size: 17px;">Category Filter</h2>
+              <button type="button" id="shop-reset-filters" class="text-link" style="background:none;border:0;font-size:13px;">Reset</button>
             </div>
 
             <div class="filter-group">
@@ -173,52 +173,11 @@
                 <option value="">All Categories</option>
               </select>
             </div>
-
-            <div class="filter-group">
-              <label class="filter-label" for="shop-filter-brand">Brand / Manufacturer</label>
-              <select id="shop-filter-brand" class="filter-select">
-                <option value="">All Brands</option>
-              </select>
-            </div>
-
-            <div class="filter-group">
-              <span class="filter-label">Prescription Type</span>
-              <div class="segmented-control" role="group" aria-label="Filter by prescription requirement">
-                <button type="button" class="segmented-btn" data-rx-filter="all" aria-pressed="true">All</button>
-                <button type="button" class="segmented-btn" data-rx-filter="otc" aria-pressed="false">OTC</button>
-                <button type="button" class="segmented-btn" data-rx-filter="rx" aria-pressed="false">Rx Only</button>
-              </div>
-            </div>
-
-            <div class="filter-group">
-              <span class="filter-label">Price Range (₹)</span>
-              <div class="price-range-inputs">
-                <input type="number" id="shop-filter-min" class="form-input" min="0" placeholder="Min" aria-label="Minimum price in rupees" />
-                <input type="number" id="shop-filter-max" class="form-input" min="0" placeholder="Max" aria-label="Maximum price in rupees" />
-              </div>
-            </div>
-
-            <div class="filter-group">
-              <label class="checkbox-row">
-                <input type="checkbox" id="shop-filter-stock" />
-                <span>Show in-stock items only</span>
-              </label>
-            </div>
           </aside>
 
           <div>
             <div class="shop-toolbar">
               <div class="shop-results-count tabular-nums" id="shop-results-count">Loading products...</div>
-              <div class="shop-sort-wrap">
-                <label for="shop-sort" style="font-size:14px;color:var(--ink-secondary);white-space:nowrap;">Sort by:</label>
-                <select id="shop-sort" class="filter-select" style="width:auto;min-width:190px;">
-                  <option value="featured">Featured</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="discount-desc">Highest Discount</option>
-                  <option value="name-asc">Name: A to Z</option>
-                </select>
-              </div>
             </div>
 
             <div class="product-grid shop-grid-3" id="shop-products-grid"></div>
