@@ -1062,6 +1062,33 @@
   }
 }
 
+@media (max-width: 640px) {
+  .home-popup-modal {
+    padding: 12px;
+  }
+
+  .home-popup-dialog {
+    max-height: calc(100dvh - 24px);
+    border-radius: var(--radius-lg);
+  }
+
+  .home-popup-header {
+    padding: 18px 44px 16px 18px;
+  }
+
+  .home-popup-title {
+    font-size: 18px;
+  }
+
+  .home-popup-subtitle {
+    font-size: 13px;
+  }
+
+  .home-popup-body {
+    padding: 16px 18px 16px;
+  }
+}
+
 @media (max-width: 339px) {
   .product-grid,
   .shop-grid-3 {

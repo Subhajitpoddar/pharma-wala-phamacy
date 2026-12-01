@@ -26,6 +26,7 @@ export const CONFIG = {
   DELIVERY_FEE: 35,
   ITEMS_PER_PAGE: 24,
   CURRENCY_SYMBOL: '₹',
+  API_ENDPOINT: 'api/save-enquiry.php',
 
   // Store & Clinic Placeholders (replace before going live)
   STORE_TIMINGS: 'Open Daily: 8:00 AM – 10:30 PM',
@@ -107,5 +108,53 @@ export function isStoreOpenNow(date = new Date()) {
   } catch {
     const minutes = date.getHours() * 60 + date.getMinutes();
     return minutes >= 8 * 60 && minutes <= 22 * 60 + 30;
+  }
+}
+
+/**
+ * Resolves the AJAX endpoint URL cleanly across HTTP hosting, Vite dev, and file:// opens.
+ */
+export function resolveApiUrl(endpoint = CONFIG.API_ENDPOINT) {
+  if (typeof window !== 'undefined' && window.location?.protocol === 'file:') {
+    return `http://localhost/pharma-wala-phamacy/${endpoint.replace(/^\//, '')}`;
+  }
+  return resolveHref(endpoint);
+}
+
+/**
+ * Sends form submission payload to PHP + MySQL backend via AJAX (`fetch`).
+ * Returns `{ ok: boolean, id?: number, error?: string }`.
+ */
+export async function submitEnquiryAjax(payload) {
+  const bodyPayload = {
+    ...payload,
+    page_url: typeof window !== 'undefined' ? window.location.pathname || '' : '',
+  };
+
+  try {
+    const response = await fetch(resolveApiUrl(), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      body: JSON.stringify(bodyPayload),
+      keepalive: true,
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.ok === false) {
+      return {
+        ok: false,
+        status: response.status,
+        error: result.error || `Request failed (${response.status})`,
+      };
+    }
+    return result;
+  } catch (err) {
+    return {
+      ok: false,
+      error: err?.message || 'Unable to reach database server.',
+    };
   }
 }

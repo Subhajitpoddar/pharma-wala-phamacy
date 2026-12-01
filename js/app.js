@@ -12,6 +12,7 @@ import {
   buildWhatsAppUrl,
   isStoreOpenNow,
   resolveHref,
+  submitEnquiryAjax,
 } from './config.js';
 import {
   extractBrands,
@@ -84,12 +85,191 @@ function interleaveByImage(pool, limit = 8) {
 }
 
 /* ==========================================================================
+   HOME SERVICE REQUEST POPUP (index.html)
+   ========================================================================== */
+function normalizeIndianMobile(raw) {
+  let digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    digits = digits.slice(2);
+  } else if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  return digits.slice(0, 10);
+}
+
+function initHomeServicePopup() {
+  const popup = document.getElementById('home-service-popup');
+  if (!popup || popup.dataset.initialized === '1') return;
+  popup.dataset.initialized = '1';
+
+  const backdrop = document.getElementById('home-service-popup-backdrop');
+  const closeBtn = document.getElementById('home-popup-close');
+  const skipBtn = document.getElementById('home-popup-skip');
+  const doneBtn = document.getElementById('home-popup-done');
+  const form = document.getElementById('home-service-popup-form');
+  const successBox = document.getElementById('home-popup-success');
+  const summaryEl = document.getElementById('home-popup-success-summary');
+  const waLink = document.getElementById('home-popup-wa-link');
+
+  const nameInput = document.getElementById('popup-customer-name');
+  const mobileInput = document.getElementById('popup-customer-mobile');
+  const serviceSelect = document.getElementById('popup-customer-service');
+  const errName = document.getElementById('popup-err-name');
+  const errMobile = document.getElementById('popup-err-mobile');
+  const errService = document.getElementById('popup-err-service');
+  const phoneWrap = mobileInput?.closest('.phone-input-wrap');
+
+  let hideTimer = null;
+  let lastTrigger = null;
+
+  const openPopup = (triggerEl = null) => {
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+    lastTrigger = triggerEl || document.activeElement;
+    if (form && successBox) {
+      form.hidden = false;
+      successBox.hidden = true;
+    }
+    popup.hidden = false;
+    popup.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('popup-open');
+    window.requestAnimationFrame(() => {
+      popup.classList.add('is-open');
+      nameInput?.focus();
+    });
+  };
+
+  const closePopup = () => {
+    popup.classList.remove('is-open');
+    popup.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('popup-open');
+    hideTimer = setTimeout(() => {
+      if (!popup.classList.contains('is-open')) {
+        popup.hidden = true;
+      }
+    }, 230);
+    if (lastTrigger && typeof lastTrigger.focus === 'function' && lastTrigger !== document.body) {
+      lastTrigger.focus();
+    }
+  };
+
+  backdrop?.addEventListener('click', closePopup);
+  closeBtn?.addEventListener('click', closePopup);
+  skipBtn?.addEventListener('click', closePopup);
+  doneBtn?.addEventListener('click', closePopup);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && popup.classList.contains('is-open')) {
+      closePopup();
+    }
+  });
+
+  document.querySelectorAll('[data-open-service-popup]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openPopup(btn);
+    });
+  });
+
+  if (mobileInput) {
+    mobileInput.addEventListener('input', () => {
+      mobileInput.value = normalizeIndianMobile(mobileInput.value);
+      phoneWrap?.classList.remove('is-invalid');
+      mobileInput.classList.remove('is-invalid');
+      if (errMobile) errMobile.textContent = '';
+    });
+  }
+
+  nameInput?.addEventListener('input', () => {
+    nameInput.classList.remove('is-invalid');
+    if (errName) errName.textContent = '';
+  });
+
+  serviceSelect?.addEventListener('change', () => {
+    serviceSelect.classList.remove('is-invalid');
+    if (errService) errService.textContent = '';
+  });
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = String(nameInput?.value || '').trim();
+    const mobile = normalizeIndianMobile(mobileInput?.value || '');
+    const service = String(serviceSelect?.value || '').trim();
+
+    if (mobileInput) mobileInput.value = mobile;
+
+    const nameMsg = name.length < 2 ? 'Please enter your full name.' : '';
+    const mobileMsg = mobile.length !== 10 ? 'Please enter a valid 10-digit mobile number.' : '';
+    const serviceMsg = !service ? 'Please select a service.' : '';
+
+    nameInput?.classList.toggle('is-invalid', Boolean(nameMsg));
+    mobileInput?.classList.toggle('is-invalid', Boolean(mobileMsg));
+    phoneWrap?.classList.toggle('is-invalid', Boolean(mobileMsg));
+    serviceSelect?.classList.toggle('is-invalid', Boolean(serviceMsg));
+
+    if (errName) errName.textContent = nameMsg;
+    if (errMobile) errMobile.textContent = mobileMsg;
+    if (errService) errService.textContent = serviceMsg;
+
+    if (nameMsg || mobileMsg || serviceMsg) {
+      showToast('Please enter your name, 10-digit mobile number, and service.');
+      if (nameMsg) nameInput?.focus();
+      else if (mobileMsg) mobileInput?.focus();
+      else serviceSelect?.focus();
+      return;
+    }
+
+    const message = [
+      `Hello ${CONFIG.BRAND_NAME}, I would like to request a service:`,
+      `Name: ${name}`,
+      `Mobile Number: +91 ${mobile}`,
+      `Service: ${service}`,
+    ].join('\n');
+
+    const waUrl = buildWhatsAppUrl(message);
+
+    if (waLink) waLink.setAttribute('href', waUrl);
+    if (summaryEl) {
+      summaryEl.textContent = `Thank you, ${name}. Saving your ${service} enquiry (+91 ${mobile}) and opening WhatsApp...`;
+    }
+
+    form.hidden = true;
+    if (successBox) successBox.hidden = false;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+    submitEnquiryAjax({
+      form_type: 'home_popup',
+      name,
+      mobile,
+      service,
+      whatsapp_url: waUrl,
+    }).then((res) => {
+      if (!summaryEl) return;
+      if (res.ok) {
+        summaryEl.textContent = `Saved (Ref #${res.id}) for ${name} — ${service} (+91 ${mobile}). Tap below if WhatsApp did not open automatically.`;
+      } else {
+        summaryEl.textContent = `Thank you, ${name}. Your ${service} enquiry (+91 ${mobile}) is ready on WhatsApp. Tap below if WhatsApp did not open automatically.`;
+      }
+    });
+  });
+
+  setTimeout(() => {
+    if (!popup.classList.contains('is-open')) {
+      openPopup();
+    }
+  }, 500);
+}
+
+/* ==========================================================================
    HOME PAGE CONTROLLER
    ========================================================================== */
 async function initHomePage() {
   initCarousel('hero-banner-carousel', { intervalMs: 4500 });
   initCarousel('promo-banner-carousel', { intervalMs: 5000 });
   initAccordions();
+  initHomeServicePopup();
 
   const catGrid = document.getElementById('home-categories-grid');
   const featuredTabs = document.getElementById('home-featured-tabs');
@@ -517,6 +697,7 @@ function initPrescriptionPage() {
       resultEl.innerHTML = `
         <div class="info-panel" style="margin-top:20px;background:var(--color-primary-soft);border-color:var(--color-primary-border);">
           <h3 style="color:var(--color-primary-dark);">Ready to send your prescription</h3>
+          <p data-db-status style="margin-bottom:8px;font-size:13.5px;color:var(--color-primary-dark);font-weight:600;">Saving prescription request...</p>
           <p style="margin-bottom:14px;">
             Tap WhatsApp or Email below and attach your prescription file${selectedFile ? ` (<strong>${escapeHtml(selectedFile.name)}</strong>)` : ''}. Our pharmacist will verify stock and call you with the exact bill before dispatch.
           </p>
@@ -527,6 +708,23 @@ function initPrescriptionPage() {
         </div>
       `;
     }
+
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    submitEnquiryAjax({
+      form_type: 'prescription_order',
+      name,
+      mobile: phone,
+      service: 'Prescription Order',
+      message: notes,
+      attachment_name: selectedFile ? selectedFile.name : '',
+      whatsapp_url: waUrl,
+    }).then((res) => {
+      const dbStatusEl = resultEl?.querySelector('[data-db-status]');
+      if (!dbStatusEl) return;
+      dbStatusEl.textContent = res.ok
+        ? `Saved to database (Ref #${res.id}) and sent to WhatsApp.`
+        : 'Ready on WhatsApp (database offline — tap Send via WhatsApp above).';
+    });
   });
 }
 
@@ -537,6 +735,7 @@ function initEnquiryForm(formId, targetEmail, defaultSubject) {
   const form = document.getElementById(formId);
   if (!form) return;
   const output = document.getElementById(`${formId}-result`);
+  const isClinic = formId === 'clinic-appointment-form';
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -566,6 +765,7 @@ function initEnquiryForm(formId, targetEmail, defaultSubject) {
       output.innerHTML = `
         <div class="info-panel" style="margin-top:16px;background:var(--color-primary-soft);border-color:var(--color-primary-border);">
           <h3>Enquiry prepared</h3>
+          <p data-db-status style="margin-bottom:8px;font-size:13.5px;color:var(--color-primary-dark);font-weight:600;">Saving enquiry and opening WhatsApp...</p>
           <p style="margin-bottom:12px;">Choose WhatsApp for fastest response or send via email to ${escapeHtml(targetEmail)}.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <a class="btn btn-whatsapp btn-sm" href="${waUrl}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
@@ -574,6 +774,22 @@ function initEnquiryForm(formId, targetEmail, defaultSubject) {
         </div>
       `;
     }
+
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    submitEnquiryAjax({
+      form_type: isClinic ? 'clinic_appointment' : 'contact_enquiry',
+      name,
+      mobile: phone,
+      service: isClinic ? 'Polyclinic Appointment' : 'General Enquiry',
+      message,
+      whatsapp_url: waUrl,
+    }).then((res) => {
+      const dbStatusEl = output?.querySelector('[data-db-status]');
+      if (!dbStatusEl) return;
+      dbStatusEl.textContent = res.ok
+        ? `Saved to database (Ref #${res.id}) and sent to WhatsApp.`
+        : 'Prepared for WhatsApp (database offline — tap Send on WhatsApp above).';
+    });
   });
 }
 
@@ -637,7 +853,7 @@ if (typeof window !== 'undefined') {
   window.__PHARMAWALA_APP_READY__ = true;
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function bootstrapApp() {
   const page = document.body.getAttribute('data-page') || 'home';
 
   renderHeader(page);
@@ -674,4 +890,10 @@ document.addEventListener('DOMContentLoaded', () => {
     default:
       break;
   }
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrapApp);
+} else {
+  bootstrapApp();
+}

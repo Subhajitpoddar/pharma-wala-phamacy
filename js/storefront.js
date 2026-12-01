@@ -15,6 +15,7 @@
     CLINIC_URL: 'clinic.html',
     ITEMS_PER_PAGE: 24,
     CURRENCY_SYMBOL: '₹',
+    API_ENDPOINT: 'api/save-enquiry.php',
   };
 
   var ICONS = {
@@ -58,6 +59,48 @@
     if (body) params.set('body', body);
     var q = params.toString();
     return 'mailto:' + email + (q ? '?' + q : '');
+  }
+
+  function resolveApiUrl() {
+    if (window.location && window.location.protocol === 'file:') {
+      return 'http://localhost/pharma-wala-phamacy/' + CONFIG.API_ENDPOINT;
+    }
+    var prefix = (window.location && window.location.pathname || '').indexOf('/policies/') !== -1 ? '../' : '';
+    return prefix + CONFIG.API_ENDPOINT;
+  }
+
+  function submitEnquiryAjax(payload, onDone) {
+    var bodyPayload = Object.assign({}, payload, {
+      page_url: (window.location && window.location.pathname) || '',
+    });
+    if (typeof window.fetch !== 'function') {
+      if (typeof onDone === 'function') onDone({ ok: false, error: 'Fetch API unavailable' });
+      return;
+    }
+    window.fetch(resolveApiUrl(), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      body: JSON.stringify(bodyPayload),
+      keepalive: true,
+    })
+      .then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (json) {
+          if (!resp.ok || json.ok === false) {
+            return { ok: false, error: json.error || 'Request failed (' + resp.status + ')' };
+          }
+          return json;
+        });
+      })
+      .then(function (result) {
+        if (typeof onDone === 'function') onDone(result);
+      })
+      .catch(function (err) {
+        if (typeof onDone === 'function') onDone({ ok: false, error: (err && err.message) || 'Network error' });
+      });
   }
 
   function buildProductWhatsAppUrl(product) {
@@ -302,8 +345,189 @@
     });
   }
 
+  function normalizeIndianMobile(raw) {
+    var digits = String(raw || '').replace(/\D/g, '');
+    if (digits.length === 12 && digits.indexOf('91') === 0) {
+      digits = digits.slice(2);
+    } else if (digits.length === 11 && digits.indexOf('0') === 0) {
+      digits = digits.slice(1);
+    }
+    return digits.slice(0, 10);
+  }
+
+  function initHomeServicePopup() {
+    var popup = document.getElementById('home-service-popup');
+    if (!popup || popup.dataset.initialized === '1') return;
+    popup.dataset.initialized = '1';
+
+    var backdrop = document.getElementById('home-service-popup-backdrop');
+    var closeBtn = document.getElementById('home-popup-close');
+    var skipBtn = document.getElementById('home-popup-skip');
+    var doneBtn = document.getElementById('home-popup-done');
+    var form = document.getElementById('home-service-popup-form');
+    var successBox = document.getElementById('home-popup-success');
+    var summaryEl = document.getElementById('home-popup-success-summary');
+    var waLink = document.getElementById('home-popup-wa-link');
+
+    var nameInput = document.getElementById('popup-customer-name');
+    var mobileInput = document.getElementById('popup-customer-mobile');
+    var serviceSelect = document.getElementById('popup-customer-service');
+    var errName = document.getElementById('popup-err-name');
+    var errMobile = document.getElementById('popup-err-mobile');
+    var errService = document.getElementById('popup-err-service');
+    var phoneWrap = mobileInput && mobileInput.closest ? mobileInput.closest('.phone-input-wrap') : null;
+
+    var hideTimer = null;
+    var lastTrigger = null;
+
+    function openPopup(triggerEl) {
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      lastTrigger = triggerEl || document.activeElement;
+      if (form && successBox) {
+        form.hidden = false;
+        successBox.hidden = true;
+      }
+      popup.hidden = false;
+      popup.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('popup-open');
+      window.requestAnimationFrame(function () {
+        popup.classList.add('is-open');
+        if (nameInput && typeof nameInput.focus === 'function') nameInput.focus();
+      });
+    }
+
+    function closePopup() {
+      popup.classList.remove('is-open');
+      popup.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('popup-open');
+      hideTimer = setTimeout(function () {
+        if (!popup.classList.contains('is-open')) {
+          popup.hidden = true;
+        }
+      }, 230);
+      if (lastTrigger && typeof lastTrigger.focus === 'function' && lastTrigger !== document.body) {
+        lastTrigger.focus();
+      }
+    }
+
+    if (backdrop) backdrop.addEventListener('click', closePopup);
+    if (closeBtn) closeBtn.addEventListener('click', closePopup);
+    if (skipBtn) skipBtn.addEventListener('click', closePopup);
+    if (doneBtn) doneBtn.addEventListener('click', closePopup);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && popup.classList.contains('is-open')) {
+        closePopup();
+      }
+    });
+
+    document.querySelectorAll('[data-open-service-popup]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        openPopup(btn);
+      });
+    });
+
+    if (mobileInput) {
+      mobileInput.addEventListener('input', function () {
+        mobileInput.value = normalizeIndianMobile(mobileInput.value);
+        if (phoneWrap) phoneWrap.classList.remove('is-invalid');
+        mobileInput.classList.remove('is-invalid');
+        if (errMobile) errMobile.textContent = '';
+      });
+    }
+
+    if (nameInput) {
+      nameInput.addEventListener('input', function () {
+        nameInput.classList.remove('is-invalid');
+        if (errName) errName.textContent = '';
+      });
+    }
+
+    if (serviceSelect) {
+      serviceSelect.addEventListener('change', function () {
+        serviceSelect.classList.remove('is-invalid');
+        if (errService) errService.textContent = '';
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = String(nameInput ? nameInput.value : '').trim();
+        var mobile = normalizeIndianMobile(mobileInput ? mobileInput.value : '');
+        var service = String(serviceSelect ? serviceSelect.value : '').trim();
+
+        if (mobileInput) mobileInput.value = mobile;
+
+        var nameMsg = name.length < 2 ? 'Please enter your full name.' : '';
+        var mobileMsg = mobile.length !== 10 ? 'Please enter a valid 10-digit mobile number.' : '';
+        var serviceMsg = !service ? 'Please select a service.' : '';
+
+        if (nameInput) nameInput.classList.toggle('is-invalid', Boolean(nameMsg));
+        if (mobileInput) mobileInput.classList.toggle('is-invalid', Boolean(mobileMsg));
+        if (phoneWrap) phoneWrap.classList.toggle('is-invalid', Boolean(mobileMsg));
+        if (serviceSelect) serviceSelect.classList.toggle('is-invalid', Boolean(serviceMsg));
+
+        if (errName) errName.textContent = nameMsg;
+        if (errMobile) errMobile.textContent = mobileMsg;
+        if (errService) errService.textContent = serviceMsg;
+
+        if (nameMsg || mobileMsg || serviceMsg) {
+          if (nameMsg && nameInput) nameInput.focus();
+          else if (mobileMsg && mobileInput) mobileInput.focus();
+          else if (serviceSelect) serviceSelect.focus();
+          return;
+        }
+
+        var message = [
+          'Hello ' + CONFIG.BRAND_NAME + ', I would like to request a service:',
+          'Name: ' + name,
+          'Mobile Number: +91 ' + mobile,
+          'Service: ' + service
+        ].join('\n');
+
+        var waUrl = buildWhatsAppUrl(message);
+
+        if (waLink) waLink.setAttribute('href', waUrl);
+        if (summaryEl) {
+          summaryEl.textContent = 'Thank you, ' + name + '. Saving your ' + service + ' enquiry (+91 ' + mobile + ') and opening WhatsApp...';
+        }
+
+        form.hidden = true;
+        if (successBox) successBox.hidden = false;
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+        submitEnquiryAjax({
+          form_type: 'home_popup',
+          name: name,
+          mobile: mobile,
+          service: service,
+          whatsapp_url: waUrl,
+        }, function (res) {
+          if (!summaryEl) return;
+          if (res.ok) {
+            summaryEl.textContent = 'Saved (Ref #' + res.id + ') for ' + name + ' — ' + service + ' (+91 ' + mobile + '). Tap below if WhatsApp did not open automatically.';
+          } else {
+            summaryEl.textContent = 'Thank you, ' + name + '. Your ' + service + ' enquiry (+91 ' + mobile + ') is ready on WhatsApp. Tap below if WhatsApp did not open automatically.';
+          }
+        });
+      });
+    }
+
+    setTimeout(function () {
+      if (!popup.classList.contains('is-open')) {
+        openPopup();
+      }
+    }, 500);
+  }
+
   function initHome(products) {
     initAccordions();
+    initHomeServicePopup();
     var categories = extractCategories(products);
     var catGrid = document.getElementById('home-categories-grid');
     if (catGrid) {
@@ -606,16 +830,35 @@
         notes ? 'Notes: ' + notes : '',
       ].filter(Boolean).join('\n');
 
+      var waUrl = buildWhatsAppUrl(msg);
       resultEl.hidden = false;
       resultEl.innerHTML =
         '<div class="info-panel" style="margin-top:20px;background:var(--color-primary-soft);border-color:var(--color-primary-border);">' +
           '<h3 style="color:var(--color-primary-dark);">Ready to send your prescription</h3>' +
+          '<p data-db-status style="margin-bottom:8px;font-size:13.5px;color:var(--color-primary-dark);font-weight:600;">Saving prescription request...</p>' +
           '<p style="margin-bottom:14px;">Tap WhatsApp or Email below and attach your prescription file' + (selectedFile ? ' (<strong>' + escapeHtml(selectedFile.name) + '</strong>)' : '') + '. Our pharmacist will verify stock and call you with the exact bill before dispatch.</p>' +
           '<div style="display:flex;gap:12px;flex-wrap:wrap;">' +
-            '<a class="btn btn-whatsapp" href="' + buildWhatsAppUrl(msg) + '" target="_blank" rel="noopener noreferrer">Send via WhatsApp</a>' +
+            '<a class="btn btn-whatsapp" href="' + waUrl + '" target="_blank" rel="noopener noreferrer">Send via WhatsApp</a>' +
             '<a class="btn btn-secondary" href="' + buildMailtoUrl(CONFIG.PHARMACY_EMAIL, 'Prescription Order - ' + name + ' (' + phone + ')', msg) + '">Send via Email (' + CONFIG.PHARMACY_EMAIL + ')</a>' +
           '</div>' +
         '</div>';
+
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      submitEnquiryAjax({
+        form_type: 'prescription_order',
+        name: name,
+        mobile: phone,
+        service: 'Prescription Order',
+        message: notes,
+        attachment_name: selectedFile ? selectedFile.name : '',
+        whatsapp_url: waUrl,
+      }, function (res) {
+        var dbStatusEl = resultEl.querySelector('[data-db-status]');
+        if (!dbStatusEl) return;
+        dbStatusEl.textContent = res.ok
+          ? 'Saved to database (Ref #' + res.id + ') and sent to WhatsApp.'
+          : 'Ready on WhatsApp (database offline — tap Send via WhatsApp above).';
+      });
     });
   }
 
@@ -623,6 +866,7 @@
     var form = document.getElementById(formId);
     if (!form) return;
     var output = document.getElementById(formId + '-result');
+    var isClinic = formId === 'clinic-appointment-form';
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var nameEl = form.querySelector('[name="name"]');
@@ -638,18 +882,35 @@
       }
       if (errEl) errEl.textContent = '';
       var body = defaultSubject + '\nName: ' + name + '\nPhone: ' + phone + '\nMessage: ' + message;
+      var waUrl = buildWhatsAppUrl(body);
       if (output) {
         output.hidden = false;
         output.innerHTML =
           '<div class="info-panel" style="margin-top:16px;background:var(--color-primary-soft);border-color:var(--color-primary-border);">' +
             '<h3>Enquiry prepared</h3>' +
+            '<p data-db-status style="margin-bottom:8px;font-size:13.5px;color:var(--color-primary-dark);font-weight:600;">Saving enquiry and opening WhatsApp...</p>' +
             '<p style="margin-bottom:12px;">Choose WhatsApp for fastest response or send via email to ' + escapeHtml(targetEmail) + '.</p>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;">' +
-              '<a class="btn btn-whatsapp btn-sm" href="' + buildWhatsAppUrl(body) + '" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>' +
+              '<a class="btn btn-whatsapp btn-sm" href="' + waUrl + '" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>' +
               '<a class="btn btn-secondary btn-sm" href="' + buildMailtoUrl(targetEmail, defaultSubject + ' — ' + name, body) + '">Send via Email</a>' +
             '</div>' +
           '</div>';
       }
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      submitEnquiryAjax({
+        form_type: isClinic ? 'clinic_appointment' : 'contact_enquiry',
+        name: name,
+        mobile: phone,
+        service: isClinic ? 'Polyclinic Appointment' : 'General Enquiry',
+        message: message,
+        whatsapp_url: waUrl,
+      }, function (res) {
+        var dbStatusEl = output && output.querySelector('[data-db-status]');
+        if (!dbStatusEl) return;
+        dbStatusEl.textContent = res.ok
+          ? 'Saved to database (Ref #' + res.id + ') and sent to WhatsApp.'
+          : 'Prepared for WhatsApp (database offline — tap Send on WhatsApp above).';
+      });
     });
   }
 
@@ -855,7 +1116,7 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', function () {
+  function bootstrapStorefront() {
     if (window.__PHARMAWALA_APP_READY__ || window.__PHARMAWALA_STOREFRONT_READY__) return;
     window.__PHARMAWALA_STOREFRONT_READY__ = true;
 
@@ -915,5 +1176,11 @@
       initEnquiryForm('clinic-appointment-form', CONFIG.POLYCLINIC_EMAIL, 'Pharmawala Polyclinic Appointment Request');
     }
     else if (page === 'contact') initEnquiryForm('contact-enquiry-form', CONFIG.PHARMACY_EMAIL, 'Pharmawala Pharmacy Website Enquiry');
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrapStorefront);
+  } else {
+    bootstrapStorefront();
+  }
 })();
