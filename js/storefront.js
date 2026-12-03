@@ -139,13 +139,14 @@
 
   function getCategoryIcon(categoryName) {
     var lower = String(categoryName || '').toLowerCase();
-    if (lower.indexOf('diabet') !== -1) return ICONS.droplet;
-    if (lower.indexOf('vitamin') !== -1 || lower.indexOf('nutrit') !== -1) return ICONS.sun;
-    if (lower.indexOf('device') !== -1 || lower.indexOf('monitor') !== -1) return ICONS.activity;
     if (lower.indexOf('ayurved') !== -1 || lower.indexOf('herbal') !== -1) return ICONS.leaf;
-    if (lower.indexOf('baby') !== -1 || lower.indexOf('mother') !== -1) return ICONS.heart;
-    if (lower.indexOf('first aid') !== -1 || lower.indexOf('ortho') !== -1) return ICONS.bandage;
-    if (lower.indexOf('personal') !== -1 || lower.indexOf('skin') !== -1) return ICONS.shield;
+    if (lower.indexOf('baby') !== -1) return ICONS.heart;
+    if (lower.indexOf('cosmetic') !== -1 || lower.indexOf('hygiene') !== -1) return ICONS.sun;
+    if (lower.indexOf('food') !== -1 || lower.indexOf('nutrit') !== -1) return ICONS.droplet;
+    if (lower.indexOf('otc') !== -1) return ICONS.shield;
+    if (lower.indexOf('oral') !== -1) return ICONS.info || ICONS.pill;
+    if (lower.indexOf('stationary') !== -1 || lower.indexOf('pad') !== -1 || lower.indexOf('diaper') !== -1) return ICONS.activity;
+    if (lower.indexOf('surgical') !== -1 || lower.indexOf('ortho') !== -1) return ICONS.bandage;
     return ICONS.pill;
   }
 
@@ -532,7 +533,6 @@
     var catGrid = document.getElementById('home-categories-grid');
     if (catGrid) {
       catGrid.innerHTML = categories
-        .slice(0, 8)
         .map(function (cat) {
           return (
             '<a class="category-card" href="shop.html?category=' + encodeURIComponent(cat.name) + '">' +

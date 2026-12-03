@@ -287,7 +287,6 @@ async function initHomePage() {
 
     if (catGrid) {
       catGrid.innerHTML = categories
-        .slice(0, 8)
         .map(
           (cat) => `
         <a class="category-card" href="${resolveHref(`shop.html?category=${encodeURIComponent(cat.name)}`)}">

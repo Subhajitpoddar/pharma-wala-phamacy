@@ -46,13 +46,14 @@ export const ICONS = {
 
 export function getCategoryIcon(categoryName) {
   const lower = String(categoryName || '').toLowerCase();
-  if (lower.includes('diabet')) return ICONS.droplet;
-  if (lower.includes('vitamin') || lower.includes('nutrit')) return ICONS.sun;
-  if (lower.includes('device') || lower.includes('monitor')) return ICONS.activity;
   if (lower.includes('ayurved') || lower.includes('herbal')) return ICONS.leaf;
-  if (lower.includes('baby') || lower.includes('mother')) return ICONS.heart;
-  if (lower.includes('first aid') || lower.includes('ortho')) return ICONS.bandage;
-  if (lower.includes('personal') || lower.includes('skin')) return ICONS.shield;
+  if (lower.includes('baby')) return ICONS.heart;
+  if (lower.includes('cosmetic') || lower.includes('hygiene')) return ICONS.sun;
+  if (lower.includes('food') || lower.includes('nutrit')) return ICONS.droplet;
+  if (lower.includes('otc')) return ICONS.shield;
+  if (lower.includes('oral')) return ICONS.info;
+  if (lower.includes('stationary') || lower.includes('pad') || lower.includes('diaper')) return ICONS.grid;
+  if (lower.includes('surgical') || lower.includes('ortho')) return ICONS.bandage;
   return ICONS.pill;
 }
 
@@ -137,10 +138,16 @@ export function renderHeader(activePage = '') {
               </button>
               <div class="mega-menu" id="categories-mega-menu" role="region" aria-label="Product categories">
                 <div class="mega-grid" id="mega-categories-grid">
-                  <a class="mega-link" href="${resolveHref('shop.html?category=Medicines')}"><span>Medicines</span></a>
-                  <a class="mega-link" href="${resolveHref('shop.html?category=Diabetes%20Care')}"><span>Diabetes Care</span></a>
-                  <a class="mega-link" href="${resolveHref('shop.html?category=Vitamins%20%26%20Nutrition')}"><span>Vitamins &amp; Nutrition</span></a>
-                  <a class="mega-link" href="${resolveHref('shop.html?category=Healthcare%20Devices')}"><span>Healthcare Devices</span></a>
+                  <a class="mega-link" href="${resolveHref('shop.html?category=Medicine')}"><span>Medicine</span></a>
+                  <a class="mega-link" href="${resolveHref('shop.html?category=Ayurvedic')}"><span>Ayurvedic</span></a>
+                  <a class="mega-link" href="${resolveHref('shop.html?category=Baby%20Care')}"><span>Baby Care</span></a>
+                  <a class="mega-link" href="${resolveHref('shop.html?category=Cosmetics')}"><span>Cosmetics</span></a>
+                  <a class="mega-link" href="${resolveHref('shop.html?category=Food%20Items')}"><span>Food Items</span></a>
+                  <a class="mega-link" href="${resolveHref('shop.html?category=Personal%20Hygiene')}"><span>Personal Hygiene</span></a>
+                  <a class="mega-link" href="${resolveHref('shop.html?category=OTC')}"><span>OTC</span></a>
+                  <a class="mega-link" href="${resolveHref('shop.html?category=Stationary%20Products')}"><span>Stationary Products</span></a>
+                  <a class="mega-link" href="${resolveHref('shop.html?category=Oral%20Care')}"><span>Oral Care</span></a>
+                  <a class="mega-link" href="${resolveHref('shop.html?category=Surgical%20Items')}"><span>Surgical Items</span></a>
                 </div>
               </div>
             </li>
@@ -224,10 +231,12 @@ export function renderHeader(activePage = '') {
       <div class="mobile-drawer-section">
         <div class="mobile-drawer-section-title">Popular Departments</div>
         <div class="mobile-cat-chips">
-          <a class="mobile-cat-chip" href="${resolveHref('shop.html?category=Medicines')}">Medicines</a>
-          <a class="mobile-cat-chip" href="${resolveHref('shop.html?category=Diabetes%20Care')}">Diabetes Care</a>
-          <a class="mobile-cat-chip" href="${resolveHref('shop.html?category=Vitamins%20%26%20Nutrition')}">Vitamins</a>
-          <a class="mobile-cat-chip" href="${resolveHref('shop.html?category=Healthcare%20Devices')}">Health Devices</a>
+          <a class="mobile-cat-chip" href="${resolveHref('shop.html?category=Medicine')}">Medicine</a>
+          <a class="mobile-cat-chip" href="${resolveHref('shop.html?category=Ayurvedic')}">Ayurvedic</a>
+          <a class="mobile-cat-chip" href="${resolveHref('shop.html?category=Baby%20Care')}">Baby Care</a>
+          <a class="mobile-cat-chip" href="${resolveHref('shop.html?category=Cosmetics')}">Cosmetics</a>
+          <a class="mobile-cat-chip" href="${resolveHref('shop.html?category=Food%20Items')}">Food Items</a>
+          <a class="mobile-cat-chip" href="${resolveHref('shop.html?category=Surgical%20Items')}">Surgical Items</a>
         </div>
       </div>
       <div class="mobile-drawer-footer">
