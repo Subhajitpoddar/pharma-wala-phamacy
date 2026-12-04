@@ -889,14 +889,35 @@ body.is-drawer-open {
    Hero Sliding Banner Section
    ========================================================================== */
 .hero-banner-section {
-  background: linear-gradient(180deg, #F3F8F5 0%, #FFFFFF 100%);
-  padding-block: 28px 40px;
+  background: #FFFFFF;
+  padding-block: 0 28px;
   border-bottom: 1px solid var(--border-hairline);
 }
 
 .promo-banner-section {
   background: #FFFFFF;
   padding-block: 0 56px;
+}
+
+.hero-banner-section .container-fluid,
+.promo-banner-section .container-fluid {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
+.hero-banner-section .hero-slider,
+.promo-banner-section .hero-slider {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.hero-banner-section .hero-slider-viewport,
+.promo-banner-section .hero-slider-viewport {
+  border-radius: 0;
+  border-inline: 0;
 }
 
 /* WhatsApp Health Essentials Promo Strip (index.html) */
@@ -1195,8 +1216,8 @@ body.is-drawer-open {
   min-width: 100%;
   min-height: 0;
   padding: 0;
-  aspect-ratio: 16 / 6.6;
-  max-height: 490px;
+  aspect-ratio: 16 / 9;
+  max-height: none;
   background: var(--bg-muted);
 }
 
@@ -1204,14 +1225,14 @@ body.is-drawer-open {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 28%;
+  object-position: center center;
   display: block;
-  transform: scale(1.03);
-  transition: transform 4800ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform: none;
+  transition: opacity 280ms var(--ease-out);
 }
 
 .hero-slide--image-only.is-active img {
-  transform: scale(1);
+  transform: none;
 }
 
 .hero-overlay-dots {
@@ -1375,7 +1396,7 @@ body.is-drawer-open {
   display: grid;
   grid-template-columns: 1.08fr 0.92fr;
   gap: 44px;
-  align-items: stretch;
+  align-items: center;
 }
 
 .hero-location {
@@ -1403,18 +1424,21 @@ body.is-drawer-open {
 
 .hero-media {
   position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   border-radius: var(--radius-xl);
   overflow: hidden;
   border: 1px solid var(--border-hairline);
   background: var(--bg-muted);
-  min-height: 340px;
+  box-shadow: var(--shadow-card);
 }
 
 .hero-media img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center center;
 }
 
 /* ==========================================================================
@@ -2731,10 +2755,10 @@ body.is-drawer-open {
 
 #clinic-banner-carousel .hero-slide--image-only {
   width: 100%;
-  height: 320px;
-  min-height: 320px;
-  max-height: 320px;
-  aspect-ratio: auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 16 / 9;
 }
 
 .clinic-pro-slide {
