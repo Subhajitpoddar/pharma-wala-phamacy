@@ -88,6 +88,15 @@ export function renderHeader(activePage = '') {
   if (!target) return;
 
   const isClinic = activePage === 'clinic';
+  const isHome = activePage === 'home';
+  const usesContainLogo = isHome || isClinic;
+  const headerLogoSrc = resolveHref(
+    isClinic
+      ? 'images/pharmawala-polyclinic-logo.jpg'
+      : isHome
+        ? 'images/pharmawala-logo-home.jpg'
+        : 'images/pharmawala-logo.jpg'
+  );
   const clinicHref = resolveHref(CONFIG.CLINIC_URL);
   const clinicTargetAttr = /^https?:/i.test(CONFIG.CLINIC_URL) ? ' target="_blank" rel="noopener noreferrer"' : '';
   const openNow = isStoreOpenNow();
@@ -116,7 +125,7 @@ export function renderHeader(activePage = '') {
     <header class="site-header" role="banner">
       <div class="container header-main header-main--single">
         <a class="brand-link" href="${resolveHref(isClinic ? 'clinic.html' : 'index.html')}" aria-label="${escapeHtml(isClinic ? CONFIG.CLINIC_NAME : CONFIG.BRAND_NAME)} Home">
-          <span class="brand-mark brand-mark--logo"><img src="${resolveHref('images/pharmawala-logo.jpg')}" alt="${escapeHtml(CONFIG.BRAND_NAME)} logo" /></span>
+          <span class="brand-mark brand-mark--logo${usesContainLogo ? ' brand-mark--home' : ''}"><img src="${headerLogoSrc}" alt="${escapeHtml(isClinic ? CONFIG.CLINIC_NAME : CONFIG.BRAND_NAME)} logo" /></span>
           <span class="brand-text">
             <span class="brand-name">${escapeHtml(isClinic ? CONFIG.CLINIC_NAME : CONFIG.BRAND_NAME)}</span>
             <span class="brand-sub">Baruipur · Kolkata-700144</span>
@@ -194,7 +203,7 @@ export function renderHeader(activePage = '') {
     <aside class="mobile-drawer" id="mobile-nav-drawer" aria-label="Mobile navigation" aria-hidden="true">
       <div class="mobile-drawer-header">
         <div class="mobile-drawer-brand">
-          <span class="brand-mark brand-mark--logo" style="width:36px;height:36px;"><img src="${resolveHref('images/pharmawala-logo.jpg')}" alt="${escapeHtml(CONFIG.BRAND_NAME)} logo" /></span>
+          <span class="brand-mark brand-mark--logo${usesContainLogo ? ' brand-mark--home-icon' : ''}" style="width:${usesContainLogo ? '40px' : '36px'};height:36px;"><img src="${headerLogoSrc}" alt="${escapeHtml(isClinic ? CONFIG.CLINIC_NAME : CONFIG.BRAND_NAME)} logo" /></span>
           <div class="mobile-drawer-brand-text">
             <span class="brand-name">${escapeHtml(isClinic ? CONFIG.CLINIC_NAME : CONFIG.BRAND_NAME)}</span>
             <span class="mobile-drawer-status">${openNow ? 'Open Now · Until 10:30 PM' : 'Opens Daily 8:00 AM'}</span>
@@ -349,6 +358,18 @@ export function renderFooter() {
   const target = document.getElementById('site-footer-root');
   if (!target) return;
 
+  const pageName = document.body?.dataset?.page || '';
+  const isHome = pageName === 'home';
+  const isClinic = pageName === 'clinic';
+  const usesContainLogo = isHome || isClinic;
+  const showcaseLogoSrc = resolveHref(
+    isClinic
+      ? 'images/pharmawala-polyclinic-logo.jpg'
+      : isHome
+        ? 'images/pharmawala-logo-home.jpg'
+        : 'images/pharmawala-logo.jpg'
+  );
+  const footerLogoSrc = resolveHref(isHome ? 'images/pharmawala-logo-home.jpg' : 'images/pharmawala-logo.jpg');
   const clinicHref = resolveHref(CONFIG.CLINIC_URL);
   const clinicTargetAttr = /^https?:/i.test(CONFIG.CLINIC_URL) ? ' target="_blank" rel="noopener noreferrer"' : '';
 
@@ -356,8 +377,8 @@ export function renderFooter() {
     <footer class="site-footer" role="contentinfo">
       <div class="container">
         <div class="footer-showcase">
-          <div class="footer-logo-card">
-            <img src="${resolveHref('images/pharmawala-logo.jpg')}" alt="${escapeHtml(CONFIG.BRAND_NAME)} logo" />
+          <div class="footer-logo-card${usesContainLogo ? ' footer-logo-card--contain' : ''}">
+            <img src="${showcaseLogoSrc}" alt="${escapeHtml(isClinic ? CONFIG.CLINIC_NAME : CONFIG.BRAND_NAME)} logo" />
           </div>
           <div class="footer-showcase-label">Order &amp; Connect with Pharmawala</div>
           <div class="footer-store-badges">
@@ -388,7 +409,7 @@ export function renderFooter() {
         <div class="footer-grid">
           <div>
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-              <span class="brand-mark brand-mark--logo" style="width:38px;height:38px;"><img src="${resolveHref('images/pharmawala-logo.jpg')}" alt="${escapeHtml(CONFIG.BRAND_NAME)} logo" /></span>
+              <span class="brand-mark brand-mark--logo${isHome ? ' brand-mark--home-icon' : ''}" style="width:${isHome ? '42px' : '38px'};height:38px;"><img src="${footerLogoSrc}" alt="${escapeHtml(CONFIG.BRAND_NAME)} logo" /></span>
               <span style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--ink-primary);">${escapeHtml(CONFIG.BRAND_NAME)}</span>
             </div>
             <p class="footer-brand-desc">
@@ -586,9 +607,12 @@ export function renderProductCard(product) {
       <a
         class="product-card-media"
         href="${waUrl}"
+        data-zoom-src="${imgUrl}"
+        data-zoom-title="${escapeHtml(product.name)}"
+        data-wa-url="${waUrl}"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="${product.in_stock ? 'Order' : 'Enquire about'} ${escapeHtml(product.name)} on WhatsApp"
+        aria-label="Zoom image of ${escapeHtml(product.name)}"
       >
         <img
           src="${imgUrl}"
@@ -859,4 +883,180 @@ export function initCarousel(carouselId, { intervalMs = 4500, slideSelector = '[
   document.addEventListener('visibilitychange', syncPlaybackState);
 
   goTo(0);
+}
+
+/**
+ * Attaches interactive Zoom In / Zoom Out lightbox to category & product card images.
+ */
+export function initImageZoomLightbox() {
+  if (typeof window === 'undefined' || window.__PHARMAWALA_ZOOM_READY__) return;
+  window.__PHARMAWALA_ZOOM_READY__ = true;
+
+  let modal = document.getElementById('category-image-lightbox');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'category-image-lightbox';
+    modal.className = 'image-lightbox-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'image-lightbox-title');
+    modal.setAttribute('aria-hidden', 'true');
+    modal.hidden = true;
+    modal.innerHTML = `
+      <div class="image-lightbox-topbar">
+        <h2 class="image-lightbox-title" id="image-lightbox-title">Category Image</h2>
+        <div class="image-lightbox-controls">
+          <button type="button" class="image-lightbox-btn" id="image-lightbox-zoom-out" aria-label="Zoom out">&minus;</button>
+          <span class="image-lightbox-zoom-badge" id="image-lightbox-zoom-label">100%</span>
+          <button type="button" class="image-lightbox-btn" id="image-lightbox-zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" class="image-lightbox-btn" id="image-lightbox-reset" aria-label="Reset zoom to 100%">Reset</button>
+          <button type="button" class="image-lightbox-btn image-lightbox-close" id="image-lightbox-close" aria-label="Close image preview">
+            ${ICONS.close}
+          </button>
+        </div>
+      </div>
+      <div class="image-lightbox-stage" id="image-lightbox-stage">
+        <img class="image-lightbox-img" id="image-lightbox-img" src="" alt="" />
+      </div>
+      <div class="image-lightbox-footer">
+        <span>Tap image or press + / &minus; to zoom in &amp; out · Esc to close</span>
+        <a class="btn btn-whatsapp btn-sm" id="image-lightbox-wa" href="${buildWhatsAppUrl()}" target="_blank" rel="noopener noreferrer">
+          ${ICONS.whatsapp}
+          <span>Order on WhatsApp</span>
+        </a>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  const stage = document.getElementById('image-lightbox-stage');
+  const img = document.getElementById('image-lightbox-img');
+  const titleEl = document.getElementById('image-lightbox-title');
+  const zoomLabel = document.getElementById('image-lightbox-zoom-label');
+  const zoomInBtn = document.getElementById('image-lightbox-zoom-in');
+  const zoomOutBtn = document.getElementById('image-lightbox-zoom-out');
+  const resetBtn = document.getElementById('image-lightbox-reset');
+  const closeBtn = document.getElementById('image-lightbox-close');
+  const waLink = document.getElementById('image-lightbox-wa');
+
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 3;
+  const STEP = 0.5;
+  let zoom = 1;
+  let baseWidth = 0;
+  let hideTimer = null;
+  let lastTrigger = null;
+
+  const applyZoom = (nextZoom) => {
+    const clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(nextZoom * 100) / 100));
+    zoom = clamped;
+    if (zoom <= 1) {
+      img.style.width = '';
+      img.classList.remove('is-zoomed');
+      stage?.classList.remove('is-zoomed');
+    } else {
+      if (!baseWidth) {
+        const measured = img.getBoundingClientRect().width;
+        baseWidth = measured > 120 ? measured : Math.min(760, Math.round((window.innerWidth || 960) * 0.88));
+      }
+      img.classList.add('is-zoomed');
+      stage?.classList.add('is-zoomed');
+      img.style.width = `${Math.round(baseWidth * zoom)}px`;
+    }
+    if (zoomLabel) zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+    if (zoomOutBtn) zoomOutBtn.disabled = zoom <= MIN_ZOOM;
+    if (zoomInBtn) zoomInBtn.disabled = zoom >= MAX_ZOOM;
+    if (resetBtn) resetBtn.disabled = zoom <= MIN_ZOOM;
+  };
+
+  const openLightbox = (src, title, waUrl, triggerEl) => {
+    if (!src) return;
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
+    lastTrigger = triggerEl || document.activeElement;
+    baseWidth = 0;
+    img.src = src;
+    img.alt = title || 'Category image preview';
+    if (titleEl) titleEl.textContent = title || 'Category Image';
+    if (waLink) waLink.setAttribute('href', waUrl || buildWhatsAppUrl());
+
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('popup-open');
+    applyZoom(1);
+    window.requestAnimationFrame(() => {
+      modal.classList.add('is-open');
+      baseWidth = 0;
+      closeBtn?.focus();
+    });
+  };
+
+  const closeLightbox = () => {
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('popup-open');
+    hideTimer = setTimeout(() => {
+      if (!modal.classList.contains('is-open')) {
+        modal.hidden = true;
+        applyZoom(1);
+      }
+    }, 200);
+    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+      lastTrigger.focus();
+    }
+  };
+
+  document.addEventListener('click', (e) => {
+    const mediaTrigger = e.target.closest('#home-featured-grid .product-card-media, #shop-products-grid .product-card-media');
+    if (!mediaTrigger) return;
+    e.preventDefault();
+    const imgChild = mediaTrigger.querySelector('img');
+    const src = mediaTrigger.getAttribute('data-zoom-src') || imgChild?.getAttribute('src') || '';
+    const title = mediaTrigger.getAttribute('data-zoom-title') || imgChild?.getAttribute('alt') || 'Category Image';
+    const waUrl = mediaTrigger.getAttribute('data-wa-url') || mediaTrigger.getAttribute('href') || '';
+    openLightbox(src, title, waUrl, mediaTrigger);
+  });
+
+  img?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    applyZoom(zoom > 1 ? 1 : 2);
+  });
+
+  zoomInBtn?.addEventListener('click', () => applyZoom(zoom + STEP));
+  zoomOutBtn?.addEventListener('click', () => applyZoom(zoom - STEP));
+  resetBtn?.addEventListener('click', () => applyZoom(1));
+  closeBtn?.addEventListener('click', closeLightbox);
+
+  stage?.addEventListener('click', (e) => {
+    if (e.target === stage && zoom <= 1) {
+      closeLightbox();
+    }
+  });
+
+  stage?.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.25 : -0.25;
+      applyZoom(zoom + delta);
+    },
+    { passive: false }
+  );
+
+  document.addEventListener('keydown', (e) => {
+    if (!modal.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === '+' || e.key === '=') {
+      e.preventDefault();
+      applyZoom(zoom + STEP);
+    } else if (e.key === '-' || e.key === '_') {
+      e.preventDefault();
+      applyZoom(zoom - STEP);
+    } else if (e.key === '0') {
+      e.preventDefault();
+      applyZoom(1);
+    }
+  });
 }

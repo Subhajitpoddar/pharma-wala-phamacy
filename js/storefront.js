@@ -277,7 +277,7 @@
 
     return (
       '<article class="product-card" data-product-id="' + escapeHtml(product.id) + '">' +
-        '<a class="product-card-media" href="' + waUrl + '" target="_blank" rel="noopener noreferrer" aria-label="' + (product.in_stock ? 'Order ' : 'Enquire about ') + escapeHtml(product.name) + ' on WhatsApp">' +
+        '<a class="product-card-media" href="' + waUrl + '" data-zoom-src="' + escapeHtml(product.image) + '" data-zoom-title="' + escapeHtml(product.name) + '" data-wa-url="' + waUrl + '" target="_blank" rel="noopener noreferrer" aria-label="Zoom image of ' + escapeHtml(product.name) + '">' +
           '<img src="' + escapeHtml(product.image) + '" alt="' + escapeHtml(product.name) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'images/placeholder.svg\';" />' +
           '<span class="product-badge-row">' +
             (product.prescription_required
@@ -380,13 +380,21 @@
 
     var hideTimer = null;
     var lastTrigger = null;
+    var userDismissed = false;
 
     function openPopup(triggerEl) {
+      userDismissed = false;
       if (hideTimer) {
         clearTimeout(hideTimer);
         hideTimer = null;
       }
       lastTrigger = triggerEl || document.activeElement;
+      var presetService = triggerEl && triggerEl.getAttribute ? triggerEl.getAttribute('data-popup-service') : '';
+      if (presetService && serviceSelect) {
+        serviceSelect.value = presetService;
+        serviceSelect.classList.remove('is-invalid');
+        if (errService) errService.textContent = '';
+      }
       if (form && successBox) {
         form.hidden = false;
         successBox.hidden = true;
@@ -401,9 +409,15 @@
     }
 
     function closePopup() {
+      userDismissed = true;
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
       popup.classList.remove('is-open');
       popup.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('popup-open');
+      document.body.classList.remove('home-popup-open');
       hideTimer = setTimeout(function () {
         if (!popup.classList.contains('is-open')) {
           popup.hidden = true;
@@ -518,12 +532,6 @@
         });
       });
     }
-
-    setTimeout(function () {
-      if (!popup.classList.contains('is-open')) {
-        openPopup();
-      }
-    }, 500);
   }
 
   function initHome(products) {
@@ -1116,11 +1124,182 @@
     });
   }
 
+  function initImageZoomLightbox() {
+    if (window.__PHARMAWALA_ZOOM_READY__) return;
+    window.__PHARMAWALA_ZOOM_READY__ = true;
+
+    var modal = document.getElementById('category-image-lightbox');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'category-image-lightbox';
+      modal.className = 'image-lightbox-modal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-labelledby', 'image-lightbox-title');
+      modal.setAttribute('aria-hidden', 'true');
+      modal.hidden = true;
+      modal.innerHTML =
+        '<div class="image-lightbox-topbar">' +
+          '<h2 class="image-lightbox-title" id="image-lightbox-title">Category Image</h2>' +
+          '<div class="image-lightbox-controls">' +
+            '<button type="button" class="image-lightbox-btn" id="image-lightbox-zoom-out" aria-label="Zoom out">&minus;</button>' +
+            '<span class="image-lightbox-zoom-badge" id="image-lightbox-zoom-label">100%</span>' +
+            '<button type="button" class="image-lightbox-btn" id="image-lightbox-zoom-in" aria-label="Zoom in">+</button>' +
+            '<button type="button" class="image-lightbox-btn" id="image-lightbox-reset" aria-label="Reset zoom to 100%">Reset</button>' +
+            '<button type="button" class="image-lightbox-btn image-lightbox-close" id="image-lightbox-close" aria-label="Close image preview">' +
+              '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>' +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="image-lightbox-stage" id="image-lightbox-stage">' +
+          '<img class="image-lightbox-img" id="image-lightbox-img" src="" alt="" />' +
+        '</div>' +
+        '<div class="image-lightbox-footer">' +
+          '<span>Tap image or press + / &minus; to zoom in &amp; out · Esc to close</span>' +
+          '<a class="btn btn-whatsapp btn-sm" id="image-lightbox-wa" href="' + buildWhatsAppUrl() + '" target="_blank" rel="noopener noreferrer">' +
+            ICONS.whatsapp +
+            '<span>Order on WhatsApp</span>' +
+          '</a>' +
+        '</div>';
+      document.body.appendChild(modal);
+    }
+
+    var stage = document.getElementById('image-lightbox-stage');
+    var img = document.getElementById('image-lightbox-img');
+    var titleEl = document.getElementById('image-lightbox-title');
+    var zoomLabel = document.getElementById('image-lightbox-zoom-label');
+    var zoomInBtn = document.getElementById('image-lightbox-zoom-in');
+    var zoomOutBtn = document.getElementById('image-lightbox-zoom-out');
+    var resetBtn = document.getElementById('image-lightbox-reset');
+    var closeBtn = document.getElementById('image-lightbox-close');
+    var waLink = document.getElementById('image-lightbox-wa');
+
+    var MIN_ZOOM = 1;
+    var MAX_ZOOM = 3;
+    var STEP = 0.5;
+    var zoom = 1;
+    var baseWidth = 0;
+    var hideTimer = null;
+    var lastTrigger = null;
+
+    function applyZoom(nextZoom) {
+      var clamped = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(nextZoom * 100) / 100));
+      zoom = clamped;
+      if (zoom <= 1) {
+        img.style.width = '';
+        img.classList.remove('is-zoomed');
+        if (stage) stage.classList.remove('is-zoomed');
+      } else {
+        if (!baseWidth) {
+          var measured = img.getBoundingClientRect ? img.getBoundingClientRect().width : 0;
+          baseWidth = measured > 120 ? measured : Math.min(760, Math.round((window.innerWidth || 960) * 0.88));
+        }
+        img.classList.add('is-zoomed');
+        if (stage) stage.classList.add('is-zoomed');
+        img.style.width = Math.round(baseWidth * zoom) + 'px';
+      }
+      if (zoomLabel) zoomLabel.textContent = Math.round(zoom * 100) + '%';
+      if (zoomOutBtn) zoomOutBtn.disabled = zoom <= MIN_ZOOM;
+      if (zoomInBtn) zoomInBtn.disabled = zoom >= MAX_ZOOM;
+      if (resetBtn) resetBtn.disabled = zoom <= MIN_ZOOM;
+    }
+
+    function openLightbox(src, title, waUrl, triggerEl) {
+      if (!src) return;
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = null;
+      }
+      lastTrigger = triggerEl || document.activeElement;
+      baseWidth = 0;
+      img.src = src;
+      img.alt = title || 'Category image preview';
+      if (titleEl) titleEl.textContent = title || 'Category Image';
+      if (waLink) waLink.setAttribute('href', waUrl || buildWhatsAppUrl());
+
+      modal.hidden = false;
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('popup-open');
+      applyZoom(1);
+      window.requestAnimationFrame(function () {
+        modal.classList.add('is-open');
+        baseWidth = 0;
+        if (closeBtn && typeof closeBtn.focus === 'function') closeBtn.focus();
+      });
+    }
+
+    function closeLightbox() {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('popup-open');
+      hideTimer = setTimeout(function () {
+        if (!modal.classList.contains('is-open')) {
+          modal.hidden = true;
+          applyZoom(1);
+        }
+      }, 200);
+      if (lastTrigger && typeof lastTrigger.focus === 'function') {
+        lastTrigger.focus();
+      }
+    }
+
+    document.addEventListener('click', function (e) {
+      var mediaTrigger = e.target && e.target.closest ? e.target.closest('#home-featured-grid .product-card-media, #shop-products-grid .product-card-media') : null;
+      if (!mediaTrigger) return;
+      e.preventDefault();
+      var imgChild = mediaTrigger.querySelector('img');
+      var src = mediaTrigger.getAttribute('data-zoom-src') || (imgChild && imgChild.getAttribute('src')) || '';
+      var title = mediaTrigger.getAttribute('data-zoom-title') || (imgChild && imgChild.getAttribute('alt')) || 'Category Image';
+      var waUrl = mediaTrigger.getAttribute('data-wa-url') || mediaTrigger.getAttribute('href') || '';
+      openLightbox(src, title, waUrl, mediaTrigger);
+    });
+
+    if (img) {
+      img.addEventListener('click', function (e) {
+        e.stopPropagation();
+        applyZoom(zoom > 1 ? 1 : 2);
+      });
+    }
+    if (zoomInBtn) zoomInBtn.addEventListener('click', function () { applyZoom(zoom + STEP); });
+    if (zoomOutBtn) zoomOutBtn.addEventListener('click', function () { applyZoom(zoom - STEP); });
+    if (resetBtn) resetBtn.addEventListener('click', function () { applyZoom(1); });
+    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+
+    if (stage) {
+      stage.addEventListener('click', function (e) {
+        if (e.target === stage && zoom <= 1) {
+          closeLightbox();
+        }
+      });
+      stage.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        var delta = e.deltaY < 0 ? 0.25 : -0.25;
+        applyZoom(zoom + delta);
+      }, { passive: false });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (!modal.classList.contains('is-open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        applyZoom(zoom + STEP);
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        applyZoom(zoom - STEP);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        applyZoom(1);
+      }
+    });
+  }
+
   function bootstrapStorefront() {
     if (window.__PHARMAWALA_APP_READY__ || window.__PHARMAWALA_STOREFRONT_READY__) return;
     window.__PHARMAWALA_STOREFRONT_READY__ = true;
 
     initFooterAccordions();
+    initImageZoomLightbox();
 
     var openNow = isStoreOpenNow();
     document.querySelectorAll('[data-store-status-card]').forEach(function (el) {
@@ -1171,8 +1350,8 @@
     else if (page === 'shop') initShop(products);
     else if (page === 'prescription') initPrescription();
     else if (page === 'clinic') {
-      initCarousel('clinic-banner-carousel', 4500);
       initClinicSpecialities();
+      initHomeServicePopup();
       initEnquiryForm('clinic-appointment-form', CONFIG.POLYCLINIC_EMAIL, 'Pharmawala Polyclinic Appointment Request');
     }
     else if (page === 'contact') initEnquiryForm('contact-enquiry-form', CONFIG.PHARMACY_EMAIL, 'Pharmawala Pharmacy Website Enquiry');

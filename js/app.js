@@ -29,6 +29,7 @@ import {
   getCategoryIcon,
   initAccordions,
   initCarousel,
+  initImageZoomLightbox,
   initScrollReveal,
   populateMegaMenuCategories,
   renderFloatingDoctorButton,
@@ -121,13 +122,21 @@ function initHomeServicePopup() {
 
   let hideTimer = null;
   let lastTrigger = null;
+  let userDismissed = false;
 
   const openPopup = (triggerEl = null) => {
+    userDismissed = false;
     if (hideTimer) {
       clearTimeout(hideTimer);
       hideTimer = null;
     }
     lastTrigger = triggerEl || document.activeElement;
+    const presetService = triggerEl?.getAttribute?.('data-popup-service');
+    if (presetService && serviceSelect) {
+      serviceSelect.value = presetService;
+      serviceSelect.classList.remove('is-invalid');
+      if (errService) errService.textContent = '';
+    }
     if (form && successBox) {
       form.hidden = false;
       successBox.hidden = true;
@@ -142,9 +151,14 @@ function initHomeServicePopup() {
   };
 
   const closePopup = () => {
+    userDismissed = true;
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+    }
     popup.classList.remove('is-open');
     popup.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('popup-open');
+    document.body.classList.remove('popup-open', 'home-popup-open');
     hideTimer = setTimeout(() => {
       if (!popup.classList.contains('is-open')) {
         popup.hidden = true;
@@ -254,22 +268,15 @@ function initHomeServicePopup() {
       }
     });
   });
-
-  setTimeout(() => {
-    if (!popup.classList.contains('is-open')) {
-      openPopup();
-    }
-  }, 500);
 }
 
 /* ==========================================================================
    HOME PAGE CONTROLLER
    ========================================================================== */
 async function initHomePage() {
-  initCarousel('hero-banner-carousel', { intervalMs: 4500 });
-  initCarousel('promo-banner-carousel', { intervalMs: 5000 });
-  initAccordions();
-  initHomeServicePopup();
+    initCarousel('hero-banner-carousel', { intervalMs: 4500 });
+    initCarousel('promo-banner-carousel', { intervalMs: 5000 });
+    initAccordions();
 
   const catGrid = document.getElementById('home-categories-grid');
   const featuredTabs = document.getElementById('home-featured-tabs');
@@ -860,6 +867,7 @@ function bootstrapApp() {
   renderFloatingDoctorButton(page);
   hydrateConfigBindings();
   initScrollReveal();
+  initImageZoomLightbox();
 
   // Populate mega menu categories asynchronously on non-catalog pages too
   if (page !== 'home' && page !== 'shop') {
@@ -879,9 +887,13 @@ function bootstrapApp() {
       initPrescriptionPage();
       break;
     case 'clinic':
-      initCarousel('clinic-banner-carousel', { intervalMs: 4500 });
       initClinicSpecialities();
-      initEnquiryForm('clinic-appointment-form', CONFIG.POLYCLINIC_EMAIL, 'Pharmawala Polyclinic Appointment Request');
+      initHomeServicePopup();
+      initEnquiryForm(
+        'clinic-appointment-form',
+        CONFIG.POLYCLINIC_EMAIL,
+        'Pharmawala Polyclinic Appointment Request'
+      );
       break;
     case 'contact':
       initEnquiryForm('contact-enquiry-form', CONFIG.PHARMACY_EMAIL, 'Pharmawala Pharmacy Website Enquiry');

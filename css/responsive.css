@@ -158,6 +158,29 @@
     height: 16px;
   }
 
+  .clinic-hero-banner {
+    padding-block: 26px;
+  }
+
+  .clinic-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .clinic-hero-title {
+    font-size: 26px;
+  }
+
+  .clinic-hero-desc {
+    font-size: 14.5px;
+  }
+
+  .clinic-hero-media {
+    max-width: 520px;
+    width: 100%;
+    margin-inline: auto;
+  }
+
   .clinic-slider-section {
     background: #F4FAF8;
     padding: 0;
@@ -298,6 +321,11 @@
     width: 56px;
     height: 56px;
     border-radius: 9px;
+  }
+
+  .brand-mark.brand-mark--home {
+    width: 58px;
+    height: 50px;
   }
 
   .brand-name {
@@ -1057,6 +1085,11 @@
     height: 30px;
   }
 
+  .brand-mark.brand-mark--home {
+    width: 48px;
+    height: 42px;
+  }
+
   .brand-name {
     font-size: 13.5px;
   }
@@ -1099,6 +1132,34 @@
 
   .home-popup-body {
     padding: 16px 18px 16px;
+  }
+
+  .image-lightbox-topbar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .image-lightbox-title {
+    flex-basis: 100%;
+    font-size: 14.5px;
+  }
+
+  .image-lightbox-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .image-lightbox-stage {
+    padding: 12px;
+  }
+
+  .image-lightbox-footer {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    padding: 10px 14px;
+    gap: 8px;
   }
 }
 
