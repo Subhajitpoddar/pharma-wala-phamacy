@@ -1,0 +1,148 @@
+/* Auto-synced from data/data.json for offline/file:// compatibility */
+window.__PHARMAWALA_PRODUCTS__ = [
+  {
+    "id": "pw-001",
+    "name": "Natural Ayurvedic Care — Himalaya & Honitus",
+    "brand": "Himalaya / Honitus",
+    "category": "Ayurvedic",
+    "composition": "Liv.52 DS, Ashwagandha & Dabur Honitus Herbal Care",
+    "pack_size": "Genuine Ayurvedic Range",    
+    "image": "images/products/ayurvedic.jpg",    
+    "prescription_required": false,
+    "in_stock": true,
+    "featured": true
+  },
+  {
+    "id": "pw-003",
+    "name": "Baby Care — Himalaya, Johnson's, Dermadew & Cetaphil",
+    "brand": "Himalaya / Johnson's / Dermadew / Cetaphil",
+    "category": "Baby Care",
+    "composition": "Baby Shampoo, Cream, Lotion, Oil & Powder Range",
+    "pack_size": "Genuine Baby Care Range",    
+    "image": "images/products/baby-care.jpg",    
+    "prescription_required": false,
+    "in_stock": true,
+    "featured": true
+  },
+  {
+    "id": "pw-007",
+    "name": "Cosmetics — Mamaearth, Ahaglow, Cetaphil, Pond's, Dermadew & DermaTouch",
+    "brand": "Mamaearth / Ahaglow / Cetaphil / Pond's / Dermadew / DermaTouch",
+    "category": "Cosmetics",
+    "composition": "Face Washes, Moisturizing Lotions, Skin Creams & Renewal Serums",
+    "pack_size": "Genuine Dermatologist & Daily Skin Care Packs",    
+    "image": "images/products/cosmetics.jpg",    
+    "storage": "Store in a cool, dry place away from direct sunlight.",
+    "prescription_required": false,
+    "in_stock": true,
+    "featured": true
+  },
+  {
+    "id": "pw-012",
+    "name": "100% Original Medicine — Pan-D, Thyronorm, Cypon, Clavam Forte & Inhalers",
+    "brand": "All Original Branded Medicines",
+    "category": "Medicine",
+    "composition": "Pan-D, Thyronorm, Cypon, Clavam Forte, Inhalers, Nasal & Eye Drops",
+    "pack_size": "Genuine Sealed Branded Packs",    
+    "image": "images/products/medicine.jpg",    
+    "prescription_required": true,
+    "in_stock": true,
+    "featured": true
+  },
+  {
+    "id": "pw-016",
+    "name": "Baby Food & Nutrition — Cerelac, NAN Pro, Aptamil, Nangrow, Lactogen & Nestum",
+    "brand": "Cerelac / Ceregrow / Nanpro / Nangrow / Lactogen",
+    "category": "Food Items",
+    "composition": "Infant & Growing-Up Milk Formulas, Cereals & Kids Nutrition",
+    "pack_size": "Genuine Sealed Packs & Tins",    
+    "image": "images/products/baby-food.jpg",    
+    "prescription_required": false,
+    "in_stock": true,
+    "featured": true
+  },
+  {
+    "id": "pw-018",
+    "name": "Nutrition Foods — Ensure, Horlicks, Mother's Horlicks & ProteinX",
+    "brand": "Ensure / Horlicks / ProteinX",
+    "category": "Food Items",
+    "composition": "Complete Adult, Maternal & High-Protein Nutritional Drinks",
+    "pack_size": "Genuine Sealed Jars & Refills",    
+    "image": "images/products/nutrition-foods.jpg",   
+    "prescription_required": false,
+    "in_stock": true,
+    "featured": true
+  },
+  {
+    "id": "pw-020",
+    "name": "Personal Hygiene — Vwash & Veet Range",
+    "brand": "Vwash / Veet",
+    "category": "Personal Hygiene",
+    "composition": "Vwash Intimate Wash & Veet Sensitive Hair Care Range",
+    "pack_size": "Genuine Personal Hygiene Range",    
+    "image": "images/products/personal-hygiene.jpg",    
+    "prescription_required": false,
+    "in_stock": true,
+    "featured": true
+  },
+  {
+    "id": "pw-022",
+    "name": "OTC — Dettol, Suthol, Savlon & Jac Olivol",
+    "brand": "Dettol / Suthol / Savlon / Jac Olivol",
+    "category": "OTC",
+    "composition": "Antiseptic Liquids, Soothing Lotions & Olive Body Oil",
+    "pack_size": "Genuine OTC Healthcare Packs",    
+    "image": "images/products/otc.jpg",    
+    "prescription_required": false,
+    "in_stock": true,
+    "featured": true
+  },
+  {
+    "id": "pw-025",
+    "name": "Stationary Products — Sanitary Pads, Baby Diapers & Adult Diapers",
+    "brand": "Sanitary Pads / Baby Diapers / Adult Diapers",
+    "category": "Stationary Products",
+    "composition": "Whisper, Sofy, Stayfree, MamyPoko, Pampers, Huggies, Liberty & Lifree",
+    "pack_size": "All Sizes (S / M / L / XL / XXL)",    
+    "image": "images/products/stationary-products.jpg",    
+    "prescription_required": false,
+    "in_stock": true,
+    "featured": true
+  },
+  {
+    "id": "pw-028",
+    "name": "Oral Care — Sensodyne, Emoform-R, Vantej, RA Thermoseal, Senquel-F, Cavisan, Kitodent & Cheerio Gel",
+    "brand": "Sensodyne / Emoform-R / Vantej / RA Thermoseal / Senquel-F / Cavisan / Kitodent / Cheerio",
+    "category": "Oral Care",
+    "composition": "Desensitizing Toothpastes, Paediatric Gels & Antiseptic Mouthwashes",
+    "pack_size": "Genuine Sealed Oral Care Packs",    
+    "image": "images/products/oral-care.jpg",    
+    "prescription_required": false,
+    "in_stock": true,
+    "featured": true
+  },
+  {
+    "id": "pw-029",
+    "name": "Oral Care — Sensodyne Toothbrushes, Listerine, Hexidine & Bitadine Gargle",
+    "brand": "Sensodyne / Listerine / Hexidine / Bitadine",
+    "category": "Oral Care",
+    "composition": "Soft Toothbrushes, Antiseptic Mouthwashes & Medicated Gargle",
+    "pack_size": "Genuine Oral Hygiene Packs",    
+    "image": "images/products/oral-care-2.jpg",    
+    "prescription_required": false,
+    "in_stock": true,
+    "featured": false
+  },
+  {
+    "id": "pw-032",
+    "name": "Surgical & Orthopedic Items — Tynor Cure Supports & Braces",
+    "brand": "Tynor / Cure / Surgical",
+    "category": "Surgical Items",
+    "composition": "Knee Support, Cervical Collar, Wrist Thumb Brace, Lumbar Belt & Surgical Dressings",
+    "pack_size": "All Sizes (S / M / L / XL / XXL)",    
+    "image": "images/products/surgical-items.jpg",    
+    "prescription_required": false,
+    "in_stock": true,
+    "featured": true
+  }
+];
